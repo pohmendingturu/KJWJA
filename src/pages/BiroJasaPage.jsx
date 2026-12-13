@@ -1,0 +1,383 @@
+import React, { useMemo, useState } from "react";
+import {
+  ArrowRight,
+  Briefcase,
+  Car,
+  CheckCircle2,
+  FileText,
+  Image as ImageIcon,
+  MessageCircle,
+  Search,
+  Share2,
+  X,
+} from "lucide-react";
+import {
+  SERVICE_CATEGORIES,
+  VEHICLE_SERVICES,
+  buildWhatsAppUrl,
+} from "../data/kjwjaData";
+import AnimatedContent from "../components/AnimatedContent";
+import ShareItemModal from "../components/ShareItemModal";
+
+const CATEGORY_ICONS = {
+  "Administrasi Kendaraan": Car,
+};
+
+const HOW_IT_WORKS_STEPS = [
+  {
+    step: "Langkah 1",
+    title: "Pilih Layanan Jasa & Cek Rincian",
+    description:
+      "Pilih layanan Konsultasi & Pengurusan SIM atau Pengurusan STNK & BPKB (R2 & R4), lalu buka tombol Syarat & Rincian untuk melihat kelengkapan dokumen.",
+  },
+  {
+    step: "Langkah 2",
+    title: "Konsultasi Berkas via WhatsApp",
+    description:
+      "Tekan tombol Konsultasi via WA untuk terhubung langsung dengan Admin KJWJA guna memastikan kelengkapan dokumen, jadwal layanan, dan rincian biaya.",
+  },
+  {
+    step: "Langkah 3",
+    title: "Proses Pengurusan & Serah Terima Amanah",
+    description:
+      "Tim biro jasa KJWJA memproses berkas Anda secara tertib di sekretariat Jl. Dongkelan No. 351 hingga dokumen selesai dan diserahkan kembali kepada Anda.",
+  },
+];
+
+export default function BiroJasaPage({ onSelectService, onShareItem }) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("Semua");
+  const [localShareItem, setLocalShareItem] = useState(null);
+
+  const openShareDialog = (service) => {
+    const payload = {
+      type: "jasa",
+      id: service.id,
+      title: service.title,
+      subtitle: service.category || "Administrasi Kendaraan",
+      description: service.shortDesc,
+      image: service.image,
+      priceOrBadge: `Kode: ${service.code}`,
+    };
+    if (typeof onShareItem === "function") {
+      onShareItem(payload);
+    } else {
+      setLocalShareItem(payload);
+    }
+  };
+
+  const filteredServices = useMemo(() => {
+    return VEHICLE_SERVICES.filter((srv) => {
+      const matchCategory =
+        selectedCategory === "Semua" || srv.category === selectedCategory;
+      const needle = searchTerm.trim().toLowerCase();
+      const matchQuery =
+        !needle ||
+        srv.title.toLowerCase().includes(needle) ||
+        srv.shortDesc.toLowerCase().includes(needle) ||
+        srv.code.toLowerCase().includes(needle) ||
+        (srv.category || "").toLowerCase().includes(needle) ||
+        (srv.variants || []).some((v) => v.toLowerCase().includes(needle));
+      return matchCategory && matchQuery;
+    });
+  }, [searchTerm, selectedCategory]);
+
+  const generalServiceWaUrl = buildWhatsAppUrl(
+    "Halo Admin KJWJA, saya ingin berkonsultasi mengenai layanan Konsultasi & Pengurusan SIM atau Pengurusan STNK & BPKB (R2 & R4)."
+  );
+
+  return (
+    <main className="bg-white text-[#04202E]">
+      {/* 1. HEADER HALAMAN JASA */}
+      <section className="border-b border-neutral-200 bg-[#04202E] py-12 text-white">
+        <AnimatedContent
+          trigger="mount"
+          distance={32}
+          duration={0.7}
+          className="mx-auto max-w-6xl px-4 sm:px-6"
+        >
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                Layanan Jasa KJWJA
+              </h1>
+              <p className="mt-3 text-sm leading-relaxed text-white/80 sm:text-base">
+                Layanan biro jasa Koperasi Jasa Wisata Jogja Amanah untuk
+                masyarakat umum dan anggota: meliputi Konsultasi &amp; Pengurusan
+                SIM serta Pengurusan STNK &amp; BPKB (R2 &amp; R4).
+              </p>
+            </div>
+
+            <div className="shrink-0">
+              <a
+                href={generalServiceWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#1786B4] px-5 py-3 text-xs font-bold text-white transition-colors duration-150 hover:bg-[#0F5E83] sm:text-sm"
+              >
+                <MessageCircle className="h-4 w-4" />
+                Konsultasi Berkas via WA
+              </a>
+            </div>
+          </div>
+        </AnimatedContent>
+      </section>
+
+      {/* 2. FILTER KATEGORI, PENCARIAN & KATALOG JASA */}
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <AnimatedContent
+          trigger="mount"
+          distance={28}
+          duration={0.65}
+          delay={0.08}
+        >
+          {/* Segmented Tab Filter Kategori */}
+          <div
+            role="tablist"
+            aria-label="Filter kategori layanan jasa KJWJA"
+            className="flex flex-wrap items-center gap-2"
+          >
+            {SERVICE_CATEGORIES.map((category) => {
+              const isActive = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`rounded-full px-4 py-2 text-xs font-bold transition-colors duration-150 sm:text-sm ${
+                    isActive
+                      ? "bg-[#04202E] text-white"
+                      : "border border-neutral-200 bg-[#F8FAFC] text-[#04202E]/75 hover:border-[#1786B4] hover:text-[#04202E]"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Bar Pencarian Cepat + Penghitung Hasil */}
+          <div className="mt-4 flex flex-col justify-between gap-3 rounded-xl border border-neutral-200 bg-[#F8FAFC] p-4 sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#04202E]/45" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Cari Konsultasi & Pengurusan SIM atau Pengurusan STNK & BPKB (R2 & R4)..."
+                className="w-full rounded-lg border border-neutral-300 bg-white py-2.5 pl-10 pr-9 text-sm text-[#04202E] focus:border-[#1786B4] focus:outline-none"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  aria-label="Hapus kata kunci"
+                  onClick={() => setSearchTerm("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#04202E]/50 hover:text-[#04202E]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            <p className="tabular-nums text-xs font-semibold text-[#04202E]/70">
+              Menampilkan {filteredServices.length} dari {VEHICLE_SERVICES.length}{" "}
+              layanan jasa
+            </p>
+          </div>
+        </AnimatedContent>
+
+        {/* Daftar Kartu Jasa */}
+        {filteredServices.length === 0 ? (
+          <AnimatedContent trigger="mount" distance={24} duration={0.5}>
+            <div className="mt-10 rounded-2xl border border-neutral-200 p-10 text-center">
+              <p className="text-base font-bold text-[#04202E]">
+                Layanan jasa tidak ditemukan
+              </p>
+              <p className="mt-1 text-sm text-[#2A0800]/70">
+                Ubah kata kunci pencarian atau pilih kategori &ldquo;Semua&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm("");
+                  setSelectedCategory("Semua");
+                }}
+                className="mt-4 rounded-lg bg-[#1786B4] px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#0F5E83]"
+              >
+                Reset Filter Jasa
+              </button>
+            </div>
+          </AnimatedContent>
+        ) : (
+          <AnimatedContent
+            key={selectedCategory}
+            stagger={0.08}
+            distance={36}
+            duration={0.68}
+            className="mt-8 grid gap-6 md:grid-cols-2"
+          >
+            {filteredServices.map((service) => {
+              const CategoryIcon =
+                CATEGORY_ICONS[service.category] || Briefcase;
+              const serviceWaUrl = buildWhatsAppUrl(
+                `Halo Admin KJWJA, saya ingin berkonsultasi mengenai layanan "${service.title}".`
+              );
+
+              return (
+                <article
+                  key={service.id}
+                  className="flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs transition-colors duration-150 hover:border-[#1786B4]"
+                >
+                  <div>
+                    {/* Visual Layanan */}
+                    <button
+                      type="button"
+                      onClick={() => onSelectService?.(service)}
+                      className="group relative flex h-52 w-full flex-col items-center justify-center overflow-hidden border-b border-neutral-200 bg-[#F8FAFC] text-center"
+                    >
+                      {service.image ? (
+                        <img
+                          src={service.image}
+                          alt={service.title}
+                          loading="lazy"
+                          draggable={false}
+                          className="h-full w-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center px-4">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E1F2FA] text-[#1786B4]">
+                            <CategoryIcon className="h-5 w-5" />
+                          </div>
+                          <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#04202E]/70">
+                            <ImageIcon className="h-3.5 w-3.5 text-[#1786B4]" />
+                            {service.title}
+                          </span>
+                        </div>
+                      )}
+                    </button>
+
+                    <div className="p-6">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-bold text-[#1786B4]">
+                          {service.category}
+                        </span>
+                        <span className="font-semibold text-[#04202E]/60">
+                          Kode: {service.code}
+                        </span>
+                      </div>
+
+                      <h2 className="mt-2 text-xl font-extrabold leading-snug text-[#04202E]">
+                        {service.title}
+                      </h2>
+
+                      <p className="mt-2 text-sm leading-relaxed text-[#2A0800]/80">
+                        {service.shortDesc}
+                      </p>
+
+                      {/* Cakupan Layanan */}
+                      <div className="mt-4 space-y-1.5 border-t border-neutral-100 pt-4">
+                        <p className="text-xs font-bold text-[#04202E]">
+                          Cakupan &amp; Kebutuhan Awal:
+                        </p>
+                        {service.variants.map((variant) => (
+                          <div
+                            key={`${service.id}-${variant}`}
+                            className="flex items-start gap-2 text-xs text-[#2A0800]/80"
+                          >
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1786B4]" />
+                            <span>{variant}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 border-t border-neutral-100 px-6 py-4">
+                    <button
+                      type="button"
+                      onClick={() => onSelectService?.(service)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-bold text-[#04202E] transition-colors duration-150 hover:bg-[#F8FAFC]"
+                    >
+                      <FileText className="h-3.5 w-3.5 text-[#1786B4]" />
+                      Syarat &amp; Rincian
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-label={`Bagikan link ${service.title}`}
+                      onClick={() => openShareDialog(service)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-bold text-[#04202E] transition-colors duration-150 hover:border-[#1786B4] hover:text-[#1786B4]"
+                    >
+                      <Share2 className="h-3.5 w-3.5 text-[#1786B4]" />
+                      <span>Bagikan</span>
+                    </button>
+
+                    <a
+                      href={serviceWaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1786B4] px-3.5 py-2.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#0F5E83]"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      Konsultasi via WA
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </AnimatedContent>
+        )}
+      </section>
+
+      {/* 3. ALUR PENGAJUAN LAYANAN JASA KJWJA */}
+      <section className="border-t border-neutral-200 bg-[#F8FAFC] py-12">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#04202E]">
+              Alur Pemesanan &amp; Konsultasi Jasa
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#2A0800]/80">
+              Seluruh pengurusan SIM, STNK, dan BPKB di KJWJA diawali dengan
+              pengecekan kelengkapan dokumen bersama Admin agar proses berjalan
+              tertib dan transparan.
+            </p>
+          </div>
+
+          <AnimatedContent
+            stagger={0.09}
+            distance={28}
+            duration={0.65}
+            className="mt-7 grid gap-5 md:grid-cols-3"
+          >
+            {HOW_IT_WORKS_STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="rounded-2xl border border-neutral-200 bg-white p-6"
+              >
+                <p className="text-xs font-extrabold text-[#1786B4]">
+                  {item.step}
+                </p>
+                <h3 className="mt-2 text-base font-extrabold text-[#04202E]">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#2A0800]/80">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </AnimatedContent>
+        </div>
+      </section>
+
+      {!onShareItem && (
+        <ShareItemModal
+          item={localShareItem}
+          onClose={() => setLocalShareItem(null)}
+        />
+      )}
+    </main>
+  );
+}
