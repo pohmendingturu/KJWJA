@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import MobileBottomNav from "./components/MobileBottomNav";
 import ServiceDetailModal from "./components/ServiceDetailModal";
 import ProductDetailModal from "./components/ProductDetailModal";
 import ShareItemModal from "./components/ShareItemModal";
@@ -176,6 +177,14 @@ export default function App() {
       </div>
 
       <Footer onNavigate={handleNavigate} />
+
+      {/* Ruang penyangga bawah agar Footer tetap terbaca penuh di atas MobileBottomNav */}
+      <div aria-hidden="true" className="h-24 bg-[#04202E] lg:hidden" />
+
+      <MobileBottomNav
+        activePage={activePage}
+        onNavigate={handleNavigate}
+      />
 
       <ServiceDetailModal
         service={selectedService}
