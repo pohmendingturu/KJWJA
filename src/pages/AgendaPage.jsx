@@ -153,7 +153,7 @@ export default function AgendaPage({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setSelectedCategory(category)}
-                className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-colors duration-150 active:scale-95 ${
+                className={`interactive-btn shrink-0 rounded-full px-4 py-2 text-xs font-bold ${
                   isActive
                     ? "bg-[#04202E] text-white"
                     : "border border-neutral-200 bg-[#F8FAFC] text-[#04202E]/75"
@@ -218,7 +218,7 @@ export default function AgendaPage({
                   setQuery("");
                   setSelectedCategory("Semua");
                 }}
-                className="mt-4 rounded-lg bg-[#1786B4] px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#0F5E83]"
+                className="interactive-btn mt-4 rounded-lg bg-[#1786B4] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F5E83]"
               >
                 Reset Filter
               </button>
@@ -240,7 +240,7 @@ export default function AgendaPage({
               return (
                 <article
                   key={item.id}
-                  className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs transition-colors duration-150 hover:border-[#1786B4] sm:p-6"
+                  className="interactive-card flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs hover:border-[#1786B4] hover:shadow-md sm:p-6"
                 >
                   <div>
                     {/* Foto Dokumentasi Acara */}
@@ -288,7 +288,7 @@ export default function AgendaPage({
                     <button
                       type="button"
                       onClick={() => setActivePublication(item)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1786B4] transition-colors duration-150 hover:text-[#0F5E83]"
+                      className="interactive-btn inline-flex items-center gap-1.5 text-xs font-bold text-[#1786B4] hover:text-[#0F5E83]"
                     >
                       Baca Dokumentasi
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -299,7 +299,7 @@ export default function AgendaPage({
                         type="button"
                         aria-label={`Bagikan link ${item.title}`}
                         onClick={() => openShareDialog(item)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-[#04202E] transition-colors duration-150 hover:border-[#1786B4] hover:text-[#1786B4] active:scale-95 sm:rounded-lg"
+                        className="interactive-btn inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-[#04202E] hover:border-[#1786B4] hover:text-[#1786B4] sm:rounded-lg"
                       >
                         <Share2 className="h-3.5 w-3.5 text-[#1786B4]" />
                         <span>Bagikan</span>
@@ -309,7 +309,7 @@ export default function AgendaPage({
                         href={inquiryWaUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-[#04202E] transition-colors duration-150 hover:border-[#1786B4] hover:text-[#1786B4] active:scale-95 sm:rounded-lg"
+                        className="interactive-btn inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-[#04202E] hover:border-[#1786B4] hover:text-[#1786B4] sm:rounded-lg"
                       >
                         <MessageCircle className="h-3.5 w-3.5 text-[#1786B4]" />
                         Info via WA
@@ -329,7 +329,7 @@ export default function AgendaPage({
           role="dialog"
           aria-modal="true"
           aria-labelledby="publication-modal-title"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#04202E]/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+          className="modal-backdrop-enter fixed inset-0 z-50 flex items-end justify-center bg-[#04202E]/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
           onClick={handleClosePublication}
         >
           <div
@@ -375,7 +375,7 @@ export default function AgendaPage({
                 type="button"
                 aria-label="Tutup dokumentasi"
                 onClick={handleClosePublication}
-                className="rounded-xl border border-neutral-200 p-2 text-[#04202E] transition-colors duration-150 hover:bg-[#F8FAFC] sm:rounded-lg"
+                className="interactive-btn rounded-xl border border-neutral-200 p-2 text-[#04202E] hover:bg-[#F8FAFC] sm:rounded-lg"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -404,14 +404,14 @@ export default function AgendaPage({
               <button
                 type="button"
                 onClick={handleClosePublication}
-                className="rounded-xl border border-neutral-300 px-5 py-2.5 text-sm font-semibold text-[#04202E] transition-colors duration-150 hover:bg-[#F8FAFC] sm:rounded-lg"
+                className="interactive-btn rounded-xl border border-neutral-300 px-5 py-2.5 text-sm font-semibold text-[#04202E] hover:bg-[#F8FAFC] sm:rounded-lg"
               >
                 Tutup
               </button>
               <button
                 type="button"
                 onClick={() => openShareDialog(activePublication)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#04202E] transition-colors duration-150 hover:border-[#1786B4] hover:text-[#1786B4] sm:rounded-lg"
+                className="interactive-btn inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#04202E] hover:border-[#1786B4] hover:text-[#1786B4] sm:rounded-lg"
               >
                 <Share2 className="h-4 w-4 text-[#1786B4]" />
                 <span>Bagikan</span>
@@ -422,7 +422,7 @@ export default function AgendaPage({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1786B4] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0F5E83] sm:rounded-lg"
+                className="interactive-btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#1786B4] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0F5E83] sm:rounded-lg"
               >
                 <MessageCircle className="h-4 w-4" />
                 Tanya Admin via WA

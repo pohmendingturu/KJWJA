@@ -169,5 +169,6 @@ function kjwjaShareMetaPlugin() {
 }
 
 export default defineConfig({
+  publicDir: "assets/public",
   plugins: [react(), tailwindcss(), kjwjaShareMetaPlugin()],
 });

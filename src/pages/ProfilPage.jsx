@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -18,6 +18,7 @@ import {
   Navigation,
   Scale,
   ShoppingBag,
+  Sprout,
   UserCheck,
   Users,
   X,
@@ -36,6 +37,10 @@ const GOOGLE_MAPS_EMBED_URL =
 const INSTAGRAM_URL =
   "https://www.instagram.com/koperasijasawisatajogjaamanah/";
 
+const HERO_PHOTO_SRC = "/dokumentasi/herotentangkami.webp";
+const HISTORY_PHOTO_SRC = "/dokumentasi/sejarahperintisan.webp";
+const ACHIEVEMENT_PHOTO_SRC = "/dokumentasi/penyaluranberasbulanan.webp";
+
 const SECTION_TABS = [
   { id: "informasi-umum", label: "Informasi Umum" },
   { id: "inisiator-nilai", label: "Inisiator & Ciri Khas" },
@@ -44,12 +49,12 @@ const SECTION_TABS = [
 
 const HIGHLIGHT_NUMBERS = [
   {
-    id: "stat-kemandirian",
-    icon: HeartHandshake,
-    value: "100% Swadaya",
-    count: { from: 0, to: 100, suffix: "% Swadaya" },
-    label: "Kemandirian Ekonomi Umat",
-    note: "Dikelola bersama oleh pengurus dan jamaah",
+    id: "stat-modal",
+    icon: Sprout,
+    value: "Rp11 Juta",
+    count: { from: 0, to: 11, prefix: "Rp", suffix: " Juta" },
+    label: "Modal Awal Swadaya",
+    note: "Patungan pendiri dan jamaah dari nol",
   },
   {
     id: "stat-pilar",
@@ -120,7 +125,7 @@ const FOUNDER_PROFILE = {
     {
       title: "Pendirian & Pengelolaan KJWJA",
       detail:
-        "Menggerakkan jamaah untuk membangun koperasi mandiri berbasis gotong royong hingga mampu menjalankan unit wisata religi, perdagangan sembako dan beras bulanan, serta kerja sama pusat usaha bersama di Sewon, Bantul.",
+        "Menggerakkan jamaah untuk membangun koperasi mandiri dari modal awal swadaya Rp11 juta hingga mampu menjalankan unit wisata religi, perdagangan sembako/beras bulanan, serta kerja sama kantor usaha bersama di Sewon, Bantul.",
     },
     {
       title: "Pendampingan Anak Yatim Piatu & Madrasah Diniyah",
@@ -138,7 +143,7 @@ const FOUNDER_PROFILE = {
         "Menjadi pemateri tetap dalam program Bimbingan Perkawinan (Binwin) calon pengantin di KUA Mantrijeron, pendampingan Kampung Keluarga Berencana (KB), serta memfasilitasi pelatihan kewirausahaan bagi UMKM dan jamaah.",
     },
   ],
-  photoUrl: "/dokumentasi/fotopendiri.webp",
+  photoSrc: "/dokumentasi/fotopendiri.webp",
   photoAlt: "Foto H. Nunuk Rijojo Adi, M.Ag., Pendiri KJWJA",
   icon: UserCheck,
 };
@@ -152,8 +157,8 @@ const PARTNER_OFFICE = {
   locationNote: "Jl. Dongkelan No. 351, Panggungharjo, Sewon, Bantul",
   description:
     "Menjalin kerja sama (MoU) pemanfaatan gedung kantor dan pusat usaha bersama di Jl. Dongkelan No. 351 sehingga KJWJA memiliki sekretariat tetap untuk mengelola administrasi dan perdagangan.",
-  photoUrl: "/dokumentasi/imagebangunan.webp",
-  photoAlt: "Gedung Kantor dan Pusat Usaha KJWJA di Jl. Dongkelan No. 351",
+  photoSrc: "/dokumentasi/imagebangunan.webp",
+  photoAlt: "Foto gedung kantor dan sekretariat KJWJA di Jl. Dongkelan No. 351",
   metrics: [
     {
       value: "No. 351",
@@ -174,8 +179,8 @@ const INSTITUTIONAL_NETWORK = {
   affiliation: "Majelis Dzikir dan Doa Muhyin Nufuus & Ekosistem UMKM",
   description:
     "Kelompok binaan penyuluh agama Kemenag Kota Yogyakarta yang aktif mendapatkan pendampingan tata kelola serta sosialisasi perkoperasian dari Dinas Koperasi dan UKM DIY.",
-  photoUrl: "/dokumentasi/pembinaankemenag.webp",
-  photoAlt: "Dokumentasi Pembinaan Kemenag Kota Yogyakarta dan Dinkop UKM DIY",
+  photoSrc: "/dokumentasi/pembinaankemenag.webp",
+  photoAlt: "Dokumentasi pembinaan Kemenag Kota Yogyakarta dan jejaring jamaah",
   metrics: [
     {
       value: "2 Instansi",
@@ -221,8 +226,8 @@ const BUSINESS_PILLARS = [
     id: "pilar-wisata",
     icon: Compass,
     title: "Unit Jasa Pariwisata",
-    photoUrl: "/dokumentasi/wisatareligi.webp",
-    photoAlt: "Dokumentasi Paket Wisata Religi dan Edukasi KJWJA",
+    photoSrc: "/dokumentasi/wisatareligi.webp",
+    photoAlt: "Dokumentasi Unit Jasa Pariwisata dan wisata religi KJWJA",
     items: [
       {
         subtitle: "Wisata Religi & Ziarah",
@@ -240,8 +245,8 @@ const BUSINESS_PILLARS = [
     id: "pilar-perdagangan",
     icon: ShoppingBag,
     title: "Unit Perdagangan & Produksi",
-    photoUrl: "/dokumentasi/sembako.webp",
-    photoAlt: "Dokumentasi Gerai Sembako, Herbal dan Konveksi KJWJA",
+    photoSrc: "/dokumentasi/sembako.webp",
+    photoAlt: "Dokumentasi Unit Perdagangan dan distribusi sembako KJWJA",
     items: [
       {
         subtitle: "Sembako & Beras Harian",
@@ -264,8 +269,8 @@ const BUSINESS_PILLARS = [
     id: "pilar-jasa-umum",
     icon: Car,
     title: "Unit Jasa Umum",
-    photoUrl: "/dokumentasi/layananadministrasistnk.webp",
-    photoAlt: "Dokumentasi Layanan Administrasi STNK dan BPKB KJWJA",
+    photoSrc: "/dokumentasi/layananadministrasistnk.webp",
+    photoAlt: "Dokumentasi layanan administrasi surat kendaraan STNK dan BPKB",
     items: [
       {
         subtitle: "Administrasi Surat Kendaraan Bermotor",
@@ -278,8 +283,8 @@ const BUSINESS_PILLARS = [
     id: "pilar-sosial",
     icon: HandHeart,
     title: "Kegiatan Sosial, Edukasi & Keagamaan",
-    photoUrl: "/dokumentasi/sekolahbisnis.webp",
-    photoAlt: "Dokumentasi Sekolah Bisnis Perkoperasian dan Program Sosial KJWJA",
+    photoSrc: "/dokumentasi/sekolahbisnis.webp",
+    photoAlt: "Dokumentasi Sekolah Bisnis Perkoperasian dan kegiatan sosial KJWJA",
     items: [
       {
         subtitle: "Sekolah Bisnis Perkoperasian",
@@ -298,9 +303,9 @@ const BUSINESS_PILLARS = [
 const ACHIEVEMENTS = [
   {
     id: "ach-1",
-    title: "Tumbuh Mandiri Berbasis Empat Pilar Usaha",
+    title: "Bertahan dan Tumbuh dari Modal Rp11 Juta",
     description:
-      "Mampu membangun dan menjalankan unit usaha riil secara mandiri di bidang jasa wisata, perdagangan sembako dan herbal, konveksi, serta layanan administrasi kendaraan.",
+      "Mampu membangun unit usaha riil (wisata, sembako, konveksi, jasa dokumen) dari modal awal swadaya yang sangat terbatas tanpa bergantung pada pinjaman besar.",
   },
   {
     id: "ach-2",
@@ -326,6 +331,25 @@ export default function ProfilPage() {
   const [activeTab, setActiveTab] = useState("informasi-umum");
   const [selectedInitiator, setSelectedInitiator] = useState(null);
 
+  useEffect(() => {
+    if (!selectedInitiator) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setSelectedInitiator(null);
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [selectedInitiator]);
+
   const adminWaUrl = buildWhatsAppUrl(
     "Halo Admin KJWJA Koperasi Indonesia, saya ingin mengetahui informasi lebih lanjut mengenai profil, layanan, atau keanggotaan KJWJA."
   );
@@ -342,21 +366,23 @@ export default function ProfilPage() {
     }
   };
 
+  const PartnerIcon = PARTNER_OFFICE.icon;
+  const NetworkIcon = INSTITUTIONAL_NETWORK.icon;
+
   return (
     <main className="bg-white text-[#04202E]">
       {/* 1. HERO BANNER UTAMA */}
       <section className="relative bg-[#04202E] text-white">
         <div className="relative mx-auto flex min-h-[300px] max-w-[1440px] flex-col justify-between overflow-hidden sm:min-h-[360px] lg:min-h-[400px]">
           <img
-            src="/dokumentasi/herotentangkami.webp"
-            alt="Dokumentasi Kegiatan Koperasi Jasa Wisata Jogja Amanah (KJWJA)"
-            loading="eager"
+            src={HERO_PHOTO_SRC}
+            alt="Dokumentasi utama Koperasi Jasa Wisata Jogja Amanah Yogyakarta"
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#04202E]/85 via-[#04202E]/40 to-transparent sm:h-44"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04202E] via-[#04202E]/55 to-[#04202E]/25"
           />
 
           <AnimatedContent
@@ -365,18 +391,23 @@ export default function ProfilPage() {
             duration={0.7}
             className="relative z-10 mx-auto mt-auto w-full max-w-6xl px-4 pb-8 pt-44 sm:px-6 sm:pb-10 sm:pt-52"
           >
-            <h1 className="text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_8px_rgba(4,32,46,0.75)] sm:text-4xl lg:text-[42px]">
+            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[42px]">
               Tentang Kami
             </h1>
-            <p className="mt-2 max-w-2xl text-sm font-medium text-white drop-shadow-[0_1px_6px_rgba(4,32,46,0.85)] sm:text-base">
-              Koperasi Jasa Wisata Jogja Amanah (KJWJA) Yogyakarta
+            <p className="mt-2.5 max-w-2xl text-xs leading-relaxed text-white/85 sm:text-sm lg:text-base">
+              Mengenal lebih dekat Koperasi Jasa Wisata Jogja Amanah (KJWJA) — gerakan ekonomi umat berbasis komunitas di Yogyakarta.
             </p>
           </AnimatedContent>
         </div>
+      </section>
 
-        {/* Bilah Tab Sub-Navigasi */}
-        <div className="border-b border-neutral-200 bg-white text-[#04202E]">
-          <div className="mx-auto grid max-w-4xl grid-cols-3">
+      {/* 2. BILAH SUB-NAVIGASI BAGIAN */}
+      <div className="sticky top-16 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur-xs">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+          <nav
+            aria-label="Navigasi bagian halaman Tentang Kami"
+            className="-mx-4 flex flex-nowrap items-center gap-2 overflow-x-auto px-4 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+          >
             {SECTION_TABS.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -384,218 +415,193 @@ export default function ProfilPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => handleTabClick(tab.id)}
-                  className={`border-b-[3px] px-3 py-4 text-center text-xs font-bold transition-colors duration-150 sm:text-sm ${
+                  className={`interactive-btn shrink-0 rounded-full px-4 py-1.5 text-xs font-bold sm:text-sm ${
                     isActive
-                      ? "border-[#1786B4] text-[#04202E]"
-                      : "border-transparent text-[#04202E]/65 hover:text-[#04202E]"
+                      ? "bg-[#04202E] text-white"
+                      : "border border-neutral-200 bg-[#F8FAFC] text-[#04202E]/75 hover:border-[#1786B4] hover:text-[#04202E]"
                   }`}
                 >
                   {tab.label}
                 </button>
               );
             })}
-          </div>
-        </div>
-      </section>
+          </nav>
 
-      {/* 2. PETA GOOGLE MAPS MEMANJANG & SEKILAS TENTANG KJWJA DI BAWAHNYA */}
+          <a
+            href={adminWaUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="interactive-btn hidden shrink-0 items-center gap-1.5 rounded-lg bg-[#1786B4] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0F5E83] md:inline-flex"
+          >
+            <MessageCircle className="h-3.5 w-3.5" />
+            Hubungi Pengurus
+          </a>
+        </div>
+      </div>
+
+      {/* 3. SEKILAS TENTANG KJWJA & LOKASI GOOGLE MAPS */}
       <section
         id="informasi-umum"
-        className="mx-auto max-w-5xl scroll-mt-20 px-4 py-12 sm:px-6 sm:py-16"
+        className="mx-auto max-w-6xl scroll-mt-28 px-4 py-10 sm:px-6 sm:py-12"
       >
-        {/* Bingkai Kotak Sudut Membundar untuk Google Maps */}
-        <AnimatedContent trigger="mount" distance={32} duration={0.7}>
-          <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-[#04202E] text-white shadow-sm">
-            <div className="flex flex-col justify-between gap-3 border-b border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:px-6">
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#1786B4] px-3 py-1 text-xs font-bold text-white">
-                  <Navigation className="h-3.5 w-3.5" />
-                  Lokasi Sekretariat KJWJA
-                </span>
-                <p className="text-xs font-medium text-white/80 sm:text-sm">
-                  Jl. Dongkelan No.{" "}
-                  <CountUp
-                    from={0}
-                    to={351}
-                    duration={1.2}
-                    trigger="view"
-                    className="font-bold text-white"
-                  />
-                  , Krapyak Kulon, Panggungharjo, Sewon, Bantul, DIY
-                </p>
+        <AnimatedContent
+          stagger={0.09}
+          distance={30}
+          duration={0.65}
+          className="grid gap-8 lg:grid-cols-12 lg:items-start"
+        >
+          {/* Kolom Kiri: Peta Interaktif Google Maps Sekretariat */}
+          <div className="lg:col-span-6">
+            <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-[#F8FAFC] shadow-xs">
+              <div className="relative h-72 w-full sm:h-80">
+                <iframe
+                  title="Peta Lokasi Sekretariat KJWJA Jl. Dongkelan No. 351 Sewon Bantul"
+                  src={GOOGLE_MAPS_EMBED_URL}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="h-full w-full border-0"
+                />
               </div>
-
-              <a
-                href={GOOGLE_MAPS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#04202E] transition-colors duration-150 hover:bg-[#E1F2FA]"
-              >
-                <MapPin className="h-3.5 w-3.5 text-[#1786B4]" />
-                Buka di Google Maps
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </div>
-
-            <div className="h-[300px] w-full bg-[#0A3144] sm:h-[360px] lg:h-[400px]">
-              <iframe
-                title="Peta Google Maps Sekretariat & Pusat Usaha KJWJA"
-                src={GOOGLE_MAPS_EMBED_URL}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="h-full w-full border-0"
-              />
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-white px-4 py-3.5 sm:px-5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-[#04202E]">
+                    Sekretariat KJWJA Yogyakarta
+                  </p>
+                  <p className="truncate text-xs text-[#2A0800]/75">
+                    Jl. Dongkelan No. 351, Panggungharjo, Sewon, Bantul
+                  </p>
+                </div>
+                <a
+                  href={GOOGLE_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="interactive-btn inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1786B4] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0F5E83] sm:rounded-lg"
+                >
+                  <Navigation className="h-3.5 w-3.5" />
+                  Buka di Google Maps
+                </a>
+              </div>
             </div>
           </div>
-        </AnimatedContent>
 
-        {/* Bagian Teks & Identitas di Bawah Google Maps */}
-        <AnimatedContent
-          trigger="mount"
-          distance={32}
-          duration={0.75}
-          delay={0.08}
-          className="mt-10"
-        >
-          <h2 className="text-2xl font-extrabold tracking-tight text-[#04202E] sm:text-3xl">
-            Sekilas Tentang KJWJA
-          </h2>
+          {/* Kolom Kanan: Ringkasan & Identitas Resmi */}
+          <div className="lg:col-span-6">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#04202E] sm:text-3xl">
+              Sekilas Tentang <span className="text-[#1786B4]">KJWJA</span>
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#2A0800]/85">
+              <strong>KJWJA</strong> adalah{" "}
+              <strong>Koperasi Jasa Wisata Jogja Amanah</strong>, sebuah
+              koperasi berbasis komunitas di Yogyakarta yang lahir dari inisiatif
+              penyuluh agama bersama jamaah untuk menggabungkan layanan wisata,
+              perdagangan, dan pemberdayaan ekonomi umat.
+            </p>
 
-          <p className="mt-3.5 text-sm leading-relaxed text-[#2A0800]/85 sm:text-[15px]">
-            <strong className="font-extrabold text-[#04202E]">KJWJA</strong>{" "}
-            adalah{" "}
-            <strong className="font-extrabold text-[#04202E]">
-              Koperasi Jasa Wisata Jogja Amanah
-            </strong>
-            , sebuah koperasi berbasis komunitas di Yogyakarta yang lahir dari
-            inisiatif penyuluh agama bersama jamaah untuk menggabungkan layanan
-            wisata, perdagangan, dan pemberdayaan ekonomi umat.
-          </p>
-
-          <div className="mt-6 rounded-3xl border border-neutral-200 bg-[#F8FAFC] p-5 sm:p-7">
-            <h3 className="text-base font-extrabold text-[#04202E]">
-              Identitas, Lokasi & Media Sosial
-            </h3>
-
-            <dl className="mt-4 space-y-3.5 text-sm">
-              <div className="grid gap-1 sm:grid-cols-12">
-                <dt className="font-bold text-[#04202E] sm:col-span-4">
-                  Nama Resmi
-                </dt>
-                <dd className="text-[#2A0800]/85 sm:col-span-8">
+            {/* Kartu Identitas, Lokasi & Media Sosial */}
+            <div className="mt-5 space-y-3 rounded-2xl border border-neutral-200 bg-[#F8FAFC] p-5 text-xs sm:text-sm">
+              <div>
+                <span className="font-bold text-[#04202E]">Nama Resmi: </span>
+                <span className="text-[#2A0800]/85">
                   Koperasi Jasa Wisata Jogja Amanah (KJWJA)
-                </dd>
+                </span>
               </div>
 
-              <div className="grid gap-1 border-t border-neutral-200/80 pt-3 sm:grid-cols-12">
-                <dt className="font-bold text-[#04202E] sm:col-span-4">
-                  Alamat Sekretariat
-                </dt>
-                <dd className="text-[#2A0800]/85 sm:col-span-8">
-                  <p>
-                    Jl. Dongkelan No.{" "}
-                    <CountUp
-                      from={0}
-                      to={351}
-                      duration={1.3}
-                      trigger="view"
-                      className="font-semibold text-[#04202E]"
-                    />
-                    , Dusun Krapyak Kulon, Desa/Kelurahan Panggungharjo, Kec.
-                    Sewon, Kabupaten Bantul, Daerah Istimewa Yogyakarta.
-                  </p>
-                  <a
-                    href={GOOGLE_MAPS_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold text-[#1786B4] transition-colors duration-150 hover:text-[#0F5E83]"
-                  >
-                    <MapPin className="h-3.5 w-3.5" />
-                    Buka Titik GPS di Google Maps
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                </dd>
+              <div>
+                <span className="font-bold text-[#04202E]">
+                  Alamat Kantor / Sekretariat:{" "}
+                </span>
+                <span className="text-[#2A0800]/85">
+                  Jl. Dongkelan No. 351, Dusun Krapyak Kulon, Desa/Kelurahan
+                  Panggungharjo, Kec. Sewon, Kabupaten Bantul, Daerah Istimewa
+                  Yogyakarta.
+                </span>
               </div>
 
-              <div className="grid gap-1 border-t border-neutral-200/80 pt-3 sm:grid-cols-12">
-                <dt className="font-bold text-[#04202E] sm:col-span-4">
-                  Instagram Resmi
-                </dt>
-                <dd className="sm:col-span-8">
-                  <a
-                    href={INSTAGRAM_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-semibold text-[#1786B4] transition-colors duration-150 hover:text-[#0F5E83]"
-                  >
-                    <Instagram className="h-4 w-4" />
-                    @koperasijasawisatajogjaamanah
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </dd>
+              <div>
+                <span className="font-bold text-[#04202E]">
+                  Pendiri &amp; Tokoh Utama:{" "}
+                </span>
+                <span className="text-[#2A0800]/85">
+                  H. Nunuk Rijojo Adi, M.Ag. (Penyuluh Agama Islam dari KUA
+                  Kemantren Mantrijeron, Kota Yogyakarta, penggerak Majelis
+                  Dzikir dan Doa Muhyin Nufuus).
+                </span>
               </div>
 
-              <div className="grid gap-1 border-t border-neutral-200/80 pt-3 sm:grid-cols-12">
-                <dt className="font-bold text-[#04202E] sm:col-span-4">
-                  Pendiri & Tokoh Utama
-                </dt>
-                <dd className="text-[#2A0800]/85 sm:col-span-8">
-                  H. Nunuk Rijojo Adi, S.Ag., M.Ag. / M.S.I. (Penyuluh Agama
-                  Islam Fungsional KUA Kemantren Mantrijeron, Kota Yogyakarta,
-                  sekaligus Ketua Majelis Shalawatan Muhyin Nufuus Yogyakarta).
-                </dd>
-              </div>
-
-              <div className="grid gap-1 border-t border-neutral-200/80 pt-3 sm:grid-cols-12">
-                <dt className="font-bold text-[#04202E] sm:col-span-4">
-                  Afiliasi & Pembinaan
-                </dt>
-                <dd className="text-[#2A0800]/85 sm:col-span-8">
+              <div>
+                <span className="font-bold text-[#04202E]">
+                  Afiliasi &amp; Pembinaan:{" "}
+                </span>
+                <span className="text-[#2A0800]/85">
                   Kelompok binaan penyuluh agama Kemenag Kota Yogyakarta yang
-                  juga mendapat pendampingan dan sosialisasi dari Dinas
-                  Koperasi dan UKM DIY.
-                </dd>
+                  mendapat pendampingan dan sosialisasi dari Dinas Koperasi dan
+                  UKM DIY.
+                </span>
               </div>
-            </dl>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="interactive-btn inline-flex items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2 text-xs font-bold text-[#04202E] hover:border-[#1786B4] hover:text-[#1786B4] sm:rounded-lg"
+                >
+                  <Instagram className="h-3.5 w-3.5 text-[#1786B4]" />
+                  @koperasijasawisatajogjaamanah
+                  <ExternalLink className="h-3 w-3 opacity-70" />
+                </a>
+
+                <a
+                  href={adminWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="interactive-btn inline-flex items-center gap-1.5 rounded-xl bg-[#04202E] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#1786B4] sm:rounded-lg"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  Konsultasi via WA
+                </a>
+              </div>
+            </div>
           </div>
         </AnimatedContent>
       </section>
 
-      {/* 3. STRIP SOROTAN ANGKA UTAMA */}
-      <section className="border-y border-neutral-200/80 bg-[#E1F2FA]/75 py-10">
+      {/* 4. STRIP SOROTAN ANGKA UTAMA */}
+      <section className="border-y border-neutral-200 bg-[#F8FAFC] py-8 sm:py-10">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <AnimatedContent
-            stagger={0.09}
-            distance={28}
-            duration={0.65}
-            className="grid gap-8 sm:grid-cols-3"
+            stagger={0.08}
+            distance={24}
+            duration={0.6}
+            className="grid gap-4 sm:grid-cols-3"
           >
-            {HIGHLIGHT_NUMBERS.map((item) => {
-              const IconComponent = item.icon;
+            {HIGHLIGHT_NUMBERS.map((stat) => {
+              const Icon = stat.icon;
               return (
                 <div
-                  key={item.id}
-                  className="flex flex-col items-center text-center"
+                  key={stat.id}
+                  className="interactive-card flex items-start gap-3.5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xs"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-[#1786B4] shadow-xs">
-                    <IconComponent className="h-6 w-6" />
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E1F2FA] text-[#1786B4]">
+                    <Icon className="h-5 w-5" />
                   </div>
-                  <p className="mt-3 text-2xl font-extrabold text-[#04202E] sm:text-3xl">
-                    <CountUp
-                      from={item.count.from}
-                      to={item.count.to}
-                      prefix={item.count.prefix || ""}
-                      suffix={item.count.suffix || ""}
-                      duration={1.5}
-                      easing="easeOut"
-                      trigger="view"
-                      replayOnHover
-                    />
-                  </p>
-                  <p className="mt-1 text-sm font-bold text-[#04202E]">
-                    {item.label}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#0F5E83]">{item.note}</p>
+                  <div className="min-w-0">
+                    <p className="tabular-nums text-xl font-extrabold text-[#04202E] sm:text-2xl">
+                      <CountUp
+                        from={stat.count.from}
+                        to={stat.count.to}
+                        prefix={stat.count.prefix}
+                        suffix={stat.count.suffix}
+                        replayOnHover
+                      />
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-[#1786B4]">
+                      {stat.label}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#2A0800]/70">
+                      {stat.note}
+                    </p>
+                  </div>
                 </div>
               );
             })}
@@ -603,21 +609,22 @@ export default function ProfilPage() {
         </div>
       </section>
 
-      {/* 4. ASAL-USUL & SEJARAH PENDIRIAN */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          <AnimatedContent
-            distance={32}
-            duration={0.7}
-            className="lg:col-span-7"
-          >
+      {/* 5. ASAL-USUL & SEJARAH PENDIRIAN */}
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+        <AnimatedContent
+          stagger={0.09}
+          distance={32}
+          duration={0.65}
+          className="grid gap-8 lg:grid-cols-12 lg:items-center"
+        >
+          <div className="space-y-4 lg:col-span-7">
             <h2 className="text-2xl font-extrabold tracking-tight text-[#04202E] sm:text-3xl">
-              Asal-Usul & Sejarah Pendirian
+              Asal-Usul &amp; <span className="text-[#1786B4]">Sejarah Pendirian</span>
             </h2>
 
-            <div className="mt-5 space-y-4 text-sm leading-relaxed text-[#2A0800]/85">
-              <div>
-                <h3 className="font-extrabold text-[#04202E]">
+            <div className="space-y-3.5 text-sm leading-relaxed text-[#2A0800]/85">
+              <div className="rounded-xl border border-neutral-200 bg-[#F8FAFC] p-4">
+                <h3 className="font-bold text-[#04202E]">
                   Latar Belakang Gagasan
                 </h3>
                 <p className="mt-1">
@@ -629,126 +636,131 @@ export default function ProfilPage() {
                 </p>
               </div>
 
-              <div>
-                <h3 className="font-extrabold text-[#04202E]">
-                  Semangat Kebersamaan & Gotong Royong
+              <div className="rounded-xl border border-neutral-200 bg-[#F8FAFC] p-4">
+                <h3 className="font-bold text-[#04202E]">
+                  Modal Awal Swadaya
                 </h3>
                 <p className="mt-1">
-                  Koperasi ini tumbuh melalui partisipasi aktif dan semangat
-                  gotong royong antara pendiri, pengurus, dan jamaah dengan
-                  mengedepankan tata kelola yang amanah serta saling menguatkan.
+                  Koperasi ini dirintis dari nol dengan modal patungan/swadaya
+                  awal yang sangat sederhana, yakni sebesar{" "}
+                  <strong className="tabular-nums text-[#04202E]">
+                    <CountUp from={0} to={11} prefix="Rp" suffix=" juta" />
+                  </strong>{" "}
+                  dari pendiri dan para anggota.
                 </p>
               </div>
 
-              <div>
-                <h3 className="font-extrabold text-[#04202E]">
+              <div className="rounded-xl border border-neutral-200 bg-[#F8FAFC] p-4">
+                <h3 className="font-bold text-[#04202E]">
                   Kemitraan Kantor Usaha
                 </h3>
                 <p className="mt-1">
                   Seiring berjalannya aktivitas, KJWJA menjalin kerja sama (MoU)
                   pemanfaatan gedung kantor dan pusat usaha bersama dengan tokoh
-                  masyarakat setempat (H. M. Said, ST) di Jl. Dongkelan No.{" "}
-                  <CountUp
-                    from={0}
-                    to={351}
-                    duration={1.3}
-                    trigger="view"
-                    className="font-semibold text-[#04202E]"
-                  />{" "}
+                  masyarakat setempat (<strong>H. M. Said, ST</strong>) di Jl.
+                  Dongkelan No.{" "}
+                  <strong className="tabular-nums text-[#04202E]">
+                    <CountUp from={0} to={351} />
+                  </strong>{" "}
                   sehingga memiliki sekretariat tetap untuk mengelola
                   administrasi dan perdagangan.
                 </p>
               </div>
             </div>
-          </AnimatedContent>
+          </div>
 
-          <AnimatedContent
-            distance={32}
-            duration={0.75}
-            delay={0.08}
-            className="lg:col-span-5"
-          >
-            <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-[#F8FAFC] shadow-xs">
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-[#F8FAFC] shadow-xs">
               <img
-                src="/dokumentasi/sejarahperintisan.webp"
-                alt="Dokumentasi Sejarah dan Perintisan KJWJA"
+                src={HISTORY_PHOTO_SRC}
+                alt="Dokumentasi perintisan dan kegiatan awal KJWJA bersama penyuluh agama dan jamaah"
                 loading="lazy"
-                className="h-[290px] w-full object-cover sm:h-[320px]"
+                className="h-72 w-full object-cover object-center sm:h-80"
               />
+              <div className="border-t border-neutral-200 bg-white px-5 py-3.5 text-xs text-[#2A0800]/75">
+                <p className="font-bold text-[#04202E]">
+                  Tonggak Perintisan KJWJA Yogyakarta
+                </p>
+                <p className="mt-0.5">
+                  Berawal dari swadaya jamaah majelis pengajian menuju koperasi
+                  multi-usaha yang berdaya guna.
+                </p>
+              </div>
             </div>
-          </AnimatedContent>
-        </div>
+          </div>
+        </AnimatedContent>
       </section>
 
-      {/* 5. INISIATOR & PENGGERAK KJWJA */}
+      {/* 6. INISIATOR & PENGGERAK KJWJA (SPOTLIGHTCARD UNTUK PENDIRI + KARTU MITRA & PEMBINA) */}
       <section
         id="inisiator-nilai"
-        className="border-t border-neutral-200 bg-[#F8FAFC] py-12 sm:py-16"
+        className="scroll-mt-28 border-y border-neutral-200 bg-[#F8FAFC] py-10 sm:py-12"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-extrabold tracking-tight text-[#04202E] sm:text-3xl">
-              Inisiator & Penggerak KJWJA
+              Inisiator &amp; <span className="text-[#1786B4]">Penggerak KJWJA</span>
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#2A0800]/80">
-              Tokoh penggagas utama bersama mitra penyedia pusat usaha dan
-              pembina kelembagaan yang menggerakkan KJWJA di Yogyakarta.
+            <p className="mt-1.5 text-xs leading-relaxed text-[#2A0800]/75 sm:text-sm">
+              Kolaborasi penyuluh agama, tokoh masyarakat pemilik pusat usaha,
+              dan instansi pembina yang menopang berjalannya KJWJA.
             </p>
           </div>
 
           <AnimatedContent
             stagger={0.1}
-            distance={34}
-            duration={0.7}
-            className="mt-8 grid items-stretch gap-6 lg:grid-cols-12"
+            distance={32}
+            duration={0.68}
+            className="mt-7 grid gap-6 lg:grid-cols-12"
           >
-            {/* KOLOM KIRI: KHUSUS PENDIRI UTAMA DENGAN SPOTLIGHT CARD */}
+            {/* Kolom Kiri (5 Kolom): Kartu SpotlightCard Khusus Pendiri Utama */}
             <div className="lg:col-span-5">
               <SpotlightCard
                 theme="light"
-                spotlightColor="#18181b"
-                intensity={0.14}
-                spotlightSize={240}
-                softness={0.7}
+                spotlightColor="#1786B4"
+                intensity={0.15}
+                spotlightSize={260}
+                softness={0.72}
                 shape="circle"
-                borderGlow={0.6}
+                borderGlow={0.65}
                 proximity={80}
                 smoothing={0.3}
-                ambient={false}
+                ambient={true}
                 flare={true}
-                className="flex h-full flex-col justify-between rounded-[28px] p-6 sm:p-7"
+                className="flex h-full flex-col justify-between border border-neutral-200/90 bg-white"
               >
                 <div>
-                  {/* Baris Atas: Avatar Lingkaran Kiri + Tombol Panah Kanan */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-neutral-200 bg-[#F1F5F9]">
+                  {/* Baris Atas: Avatar Bulat + Tombol Panah */}
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#E1F2FA] bg-[#F8FAFC]">
                       <img
-                        src={FOUNDER_PROFILE.photoUrl}
+                        src={FOUNDER_PROFILE.photoSrc}
                         alt={FOUNDER_PROFILE.photoAlt}
-                        loading="lazy"
-                        className="h-full w-full object-cover object-top"
+                        className="h-full w-full object-cover object-center"
                       />
                     </div>
 
                     <button
                       type="button"
-                      aria-label={`Lihat profil lengkap ${FOUNDER_PROFILE.name}`}
+                      aria-label={`Buka profil lengkap ${FOUNDER_PROFILE.name}`}
                       onClick={() => setSelectedInitiator(FOUNDER_PROFILE)}
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200/80 bg-white text-[#04202E]/70 transition-colors duration-150 hover:bg-[#F1F5F9] hover:text-[#04202E]"
+                      className="interactive-btn flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-200 bg-[#F8FAFC] text-[#04202E] hover:border-[#1786B4] hover:text-[#1786B4]"
                     >
                       <ArrowUpRight className="h-4 w-4" />
                     </button>
                   </div>
 
                   {/* Nama & Peran */}
-                  <h3 className="mt-5 text-xl font-extrabold leading-snug tracking-tight text-[#04202E]">
-                    {FOUNDER_PROFILE.name}
-                  </h3>
-                  <p className="mt-1 text-sm font-medium text-[#04202E]/65">
-                    {FOUNDER_PROFILE.role}
-                  </p>
+                  <div className="mt-5">
+                    <h3 className="text-xl font-extrabold tracking-tight text-[#04202E]">
+                      {FOUNDER_PROFILE.name}
+                    </h3>
+                    <p className="mt-1 text-sm leading-snug text-[#04202E]/65">
+                      {FOUNDER_PROFILE.role}
+                    </p>
+                  </div>
 
-                  {/* Deretan Tag Kategori Berbentuk Pil */}
+                  {/* Tag Pil */}
                   <div className="mt-4 flex flex-wrap gap-2">
                     {FOUNDER_PROFILE.tags.map((tag) => (
                       <span
@@ -760,14 +772,14 @@ export default function ProfilPage() {
                     ))}
                   </div>
 
-                  {/* Strip 3 Kolom Poin Utama */}
-                  <div className="mt-6 grid grid-cols-3 gap-2 text-center">
+                  {/* Strip 3 Kolom Ringkasan */}
+                  <div className="mt-6 grid grid-cols-3 gap-2 border-y border-neutral-100 py-4 text-center">
                     {FOUNDER_PROFILE.metrics.map((metric) => (
                       <div key={metric.label}>
-                        <p className="tabular-nums text-sm font-extrabold text-[#04202E]">
+                        <p className="text-sm font-extrabold text-[#04202E]">
                           {metric.value}
                         </p>
-                        <p className="mt-0.5 text-xs text-[#04202E]/55">
+                        <p className="mt-0.5 text-xs text-[#04202E]/60">
                           {metric.label}
                         </p>
                       </div>
@@ -776,21 +788,20 @@ export default function ProfilPage() {
                 </div>
 
                 {/* Baris Aksi Bawah */}
-                <div className="mt-7 flex items-center gap-2.5">
+                <div className="mt-6 flex items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => setSelectedInitiator(FOUNDER_PROFILE)}
-                    className="flex-1 rounded-full bg-[#F1F5F9] px-4 py-3 text-sm font-bold text-[#04202E] transition-colors duration-150 hover:bg-[#E1F2FA]"
+                    className="interactive-btn flex-1 rounded-full bg-[#F1F5F9] px-4 py-3 text-xs font-bold text-[#04202E] hover:bg-[#E1F2FA] hover:text-[#0F5E83] sm:text-sm"
                   >
-                    Profil & Kiprah Lengkap
+                    Profil &amp; Kiprah Lengkap
                   </button>
-
                   <a
                     href={founderWaUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`Hubungi Admin terkait ${FOUNDER_PROFILE.name}`}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-white text-[#04202E] transition-colors duration-150 hover:border-[#1786B4] hover:text-[#1786B4]"
+                    aria-label="Konsultasi terkait pendiri KJWJA via WhatsApp"
+                    className="interactive-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#04202E] text-white hover:bg-[#1786B4]"
                   >
                     <MessageCircle className="h-4 w-4" />
                   </a>
@@ -798,111 +809,127 @@ export default function ProfilPage() {
               </SpotlightCard>
             </div>
 
-            {/* KOLOM KANAN: TAMPILAN BERBEDA UNTUK MITRA PUSAT USAHA & PEMBINAAN */}
+            {/* Kolom Kanan (7 Kolom): Dua Kartu Pendukung dengan Tata Letak Berbeda */}
             <div className="flex flex-col justify-between gap-6 lg:col-span-7">
-              {/* Kartu 2: Tata Letak Editorial Horizontal untuk Kemitraan Pusat Usaha */}
-              <article className="grid overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-xs sm:grid-cols-12">
-                <div className="min-h-[200px] overflow-hidden bg-[#F8FAFC] sm:col-span-5">
-                  <img
-                    src={PARTNER_OFFICE.photoUrl}
-                    alt={PARTNER_OFFICE.photoAlt}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-
-                <div className="flex flex-col justify-between p-6 sm:col-span-7">
-                  <div>
-                    <p className="text-xs font-bold text-[#1786B4]">
-                      {PARTNER_OFFICE.role}
-                    </p>
-                    <h3 className="mt-1 text-lg font-extrabold text-[#04202E]">
-                      {PARTNER_OFFICE.name}
-                    </h3>
-                    <p className="mt-0.5 text-xs font-semibold text-[#0F5E83]">
-                      {PARTNER_OFFICE.affiliation}
-                    </p>
-                    <p className="mt-3 text-sm leading-relaxed text-[#2A0800]/80">
-                      Menjalin kerja sama (MoU) pemanfaatan gedung kantor dan
-                      pusat usaha bersama di Jl. Dongkelan No.{" "}
-                      <CountUp
-                        from={0}
-                        to={351}
-                        duration={1.3}
-                        trigger="view"
-                        className="font-semibold text-[#04202E]"
-                      />{" "}
-                      sehingga KJWJA memiliki sekretariat tetap untuk mengelola
-                      administrasi dan perdagangan.
-                    </p>
+              {/* Kartu 2: Mitra Strategis Pusat Usaha (Editorial Horizontal) */}
+              <article className="interactive-card overflow-hidden rounded-3xl border border-neutral-200 bg-white p-5 shadow-xs sm:p-6">
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                  <div className="h-40 w-full shrink-0 overflow-hidden rounded-2xl border border-neutral-200 bg-[#F8FAFC] sm:h-36 sm:w-44">
+                    <img
+                      src={PARTNER_OFFICE.photoSrc}
+                      alt={PARTNER_OFFICE.photoAlt}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-center"
+                    />
                   </div>
 
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-3.5 text-xs">
-                    <a
-                      href={GOOGLE_MAPS_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-semibold text-[#04202E]/75 transition-colors duration-150 hover:text-[#1786B4]"
-                    >
-                      <MapPin className="h-3.5 w-3.5 text-[#1786B4]" />
-                      <span>
-                        Jl. Dongkelan No.{" "}
-                        <CountUp
-                          from={0}
-                          to={351}
-                          duration={1.3}
-                          trigger="view"
-                        />
-                        , Panggungharjo, Sewon, Bantul
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1786B4]">
+                        <PartnerIcon className="h-3.5 w-3.5" />
+                        {PARTNER_OFFICE.role}
                       </span>
-                    </a>
+                    </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setSelectedInitiator(PARTNER_OFFICE)}
-                      className="inline-flex items-center gap-1 font-bold text-[#1786B4] transition-colors duration-150 hover:text-[#0F5E83]"
-                    >
-                      Rincian Kemitraan
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
+                    <h3 className="mt-1.5 text-lg font-extrabold text-[#04202E] sm:text-xl">
+                      {PARTNER_OFFICE.name}
+                    </h3>
+
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#2A0800]/80 sm:text-sm">
+                      {PARTNER_OFFICE.description}
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-3">
+                      <div className="flex items-center gap-4 text-xs">
+                        {PARTNER_OFFICE.metrics.map((m) => (
+                          <div key={m.label}>
+                            <span className="tabular-nums font-extrabold text-[#04202E]">
+                              {m.count ? (
+                                <CountUp
+                                  from={m.count.from}
+                                  to={m.count.to}
+                                  prefix={m.count.prefix}
+                                  suffix={m.count.suffix}
+                                  replayOnHover
+                                />
+                              ) : (
+                                m.value
+                              )}
+                            </span>
+                            <span className="ml-1 text-[#04202E]/60">
+                              {m.label}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedInitiator(PARTNER_OFFICE)}
+                        className="interactive-btn inline-flex items-center gap-1 text-xs font-bold text-[#1786B4] hover:text-[#0F5E83]"
+                      >
+                        Rincian Kemitraan
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>
 
-              {/* Kartu 3: Tata Letak Showcase Gelap untuk Jejaring Jamaah & Instansi Pembina */}
-              <article className="flex flex-col justify-between rounded-3xl bg-[#04202E] p-6 text-white sm:p-7">
-                <div className="grid items-center gap-5 sm:grid-cols-12">
-                  <div className="sm:col-span-8">
-                    <p className="text-xs font-bold text-[#4FB3DA]">
+              {/* Kartu 3: Jejaring Jamaah & Pembina Instansi (Kartu Gelap #04202E) */}
+              <article className="interactive-card rounded-3xl bg-[#04202E] p-5 text-white shadow-xs sm:p-6">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                  <div className="min-w-0 flex-1">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4FB3DA]">
+                      <NetworkIcon className="h-3.5 w-3.5" />
                       {INSTITUTIONAL_NETWORK.role}
-                    </p>
-                    <h3 className="mt-1 text-lg font-extrabold text-white">
+                    </span>
+
+                    <h3 className="mt-1.5 text-lg font-extrabold text-white sm:text-xl">
                       {INSTITUTIONAL_NETWORK.name}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-white/80">
+
+                    <p className="mt-1.5 text-xs leading-relaxed text-white/80 sm:text-sm">
                       {INSTITUTIONAL_NETWORK.description}
                     </p>
                   </div>
 
-                  <div className="overflow-hidden rounded-2xl border border-white/15 bg-white/[0.05] sm:col-span-4">
+                  <div className="h-24 w-full shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-white/5 sm:h-24 sm:w-36">
                     <img
-                      src={INSTITUTIONAL_NETWORK.photoUrl}
+                      src={INSTITUTIONAL_NETWORK.photoSrc}
                       alt={INSTITUTIONAL_NETWORK.photoAlt}
                       loading="lazy"
-                      className="h-36 w-full object-cover sm:h-40"
+                      className="h-full w-full object-cover object-center"
                     />
                   </div>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-4 text-xs">
-                  <span className="font-medium text-white/75">
-                    {INSTITUTIONAL_NETWORK.affiliation}
-                  </span>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3.5">
+                  <div className="flex flex-wrap items-center gap-4 text-xs">
+                    {INSTITUTIONAL_NETWORK.metrics.map((m) => (
+                      <div key={m.label}>
+                        <span className="tabular-nums font-extrabold text-white">
+                          {m.count ? (
+                            <CountUp
+                              from={m.count.from}
+                              to={m.count.to}
+                              prefix={m.count.prefix}
+                              suffix={m.count.suffix}
+                              replayOnHover
+                            />
+                          ) : (
+                            m.value
+                          )}
+                        </span>
+                        <span className="ml-1 text-white/65">{m.label}</span>
+                      </div>
+                    ))}
+                  </div>
 
                   <button
                     type="button"
                     onClick={() => setSelectedInitiator(INSTITUTIONAL_NETWORK)}
-                    className="inline-flex items-center gap-1.5 font-bold text-[#4FB3DA] transition-colors duration-150 hover:text-white"
+                    className="interactive-btn inline-flex items-center gap-1 rounded-xl bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#1786B4] sm:rounded-lg"
                   >
                     Lihat Lingkup Pembinaan
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -911,233 +938,219 @@ export default function ProfilPage() {
               </article>
             </div>
           </AnimatedContent>
-
-          {/* 6. CIRI KHAS KJWJA (3 KOLOM SIMETRIS) */}
-          <div className="mt-16 border-t border-neutral-200 pt-14">
-            <div className="mx-auto max-w-2xl text-center">
-              <h2 className="text-2xl font-extrabold tracking-tight text-[#04202E] sm:text-3xl">
-                Ciri Khas KJWJA
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#2A0800]/80">
-                Perpaduan nilai spiritual dan ekonomi kerakyatan yang membedakan
-                KJWJA dari koperasi maupun biro perjalanan umum lainnya di
-                Yogyakarta.
-              </p>
-            </div>
-
-            <AnimatedContent
-              stagger={0.09}
-              distance={32}
-              duration={0.68}
-              className="mt-10 grid gap-8 md:grid-cols-3"
-            >
-              {CORE_CHARACTERISTICS.map((item) => {
-                const IconComponent = item.icon;
-                return (
-                  <div
-                    key={item.id}
-                    className="flex flex-col items-center rounded-2xl border border-neutral-200 bg-white p-6 text-center shadow-xs"
-                  >
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E1F2FA] text-[#1786B4]">
-                      <IconComponent className="h-7 w-7" />
-                    </div>
-                    <h3 className="mt-4 text-base font-extrabold leading-snug text-[#04202E]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#2A0800]/80">
-                      {item.description}
-                    </p>
-                  </div>
-                );
-              })}
-            </AnimatedContent>
-          </div>
         </div>
       </section>
 
-      {/* 7. KEGIATAN & UNIT USAHA LENGKAP (4 PILAR UTAMA) */}
-      <section
-        id="unit-usaha-prestasi"
-        className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 sm:py-16"
-      >
+      {/* 7. CIRI KHAS KJWJA */}
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="max-w-2xl">
           <h2 className="text-2xl font-extrabold tracking-tight text-[#04202E] sm:text-3xl">
-            Kegiatan & Unit Usaha Lengkap
+            Ciri Khas <span className="text-[#1786B4]">KJWJA</span>
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#2A0800]/80">
-            Aktivitas KJWJA terbagi menjadi empat pilar utama yang saling
-            menopang antara layanan usaha dan pemberdayaan umat.
+          <p className="mt-1.5 text-xs leading-relaxed text-[#2A0800]/75 sm:text-sm">
+            Yang membedakan KJWJA dari koperasi atau biro perjalanan umum lainnya
+            di Yogyakarta adalah perpaduan nilai spiritual dan ekonomi
+            kerakyatan.
           </p>
         </div>
 
         <AnimatedContent
           stagger={0.08}
-          distance={34}
-          duration={0.7}
-          className="mt-8 grid gap-6 md:grid-cols-2"
+          distance={28}
+          duration={0.62}
+          className="mt-6 grid gap-5 md:grid-cols-3"
         >
-          {BUSINESS_PILLARS.map((pillar) => {
-            const IconComponent = pillar.icon;
+          {CORE_CHARACTERISTICS.map((item) => {
+            const Icon = item.icon;
             return (
               <article
-                key={pillar.id}
-                className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs"
+                key={item.id}
+                className="interactive-card rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xs"
               >
-                <div>
-                  <div className="h-44 w-full overflow-hidden rounded-xl border border-neutral-200 bg-[#F8FAFC] sm:h-48">
-                    <img
-                      src={pillar.photoUrl}
-                      alt={pillar.photoAlt}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-
-                  <div className="mt-5 flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E1F2FA] text-[#0F5E83]">
-                      <IconComponent className="h-5 w-5" />
-                    </div>
-                    <h3 className="text-lg font-extrabold text-[#04202E]">
-                      {pillar.title}
-                    </h3>
-                  </div>
-
-                  <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[#2A0800]/85">
-                    {pillar.items.map((entry) => (
-                      <li
-                        key={entry.subtitle}
-                        className="border-l-2 border-[#1786B4]/45 pl-3.5"
-                      >
-                        <span className="block font-bold text-[#04202E]">
-                          {entry.subtitle}
-                        </span>
-                        <span className="mt-0.5 block text-[#2A0800]/80">
-                          {entry.detail}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E1F2FA] text-[#1786B4]">
+                  <Icon className="h-5 w-5" />
                 </div>
+                <h3 className="mt-4 text-base font-extrabold leading-snug text-[#04202E]">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#2A0800]/80 sm:text-sm">
+                  {item.description}
+                </p>
               </article>
             );
           })}
         </AnimatedContent>
+      </section>
 
-        {/* 8. PRESTASI & PENCAPAIAN YANG DIBANGGAKAN */}
-        <div className="mt-16 rounded-3xl bg-[#04202E] p-6 text-white sm:p-10">
-          <div className="grid items-start gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1786B4] text-white">
-                <Award className="h-6 w-6" />
-              </div>
-              <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                Prestasi & Pencapaian yang Dibanggakan
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-white/80">
-                Sebagai koperasi rintisan tingkat akar rumput, KJWJA terus
-                bertumbuh melalui kemandirian usaha dan kepedulian sosial warga.
-              </p>
-
-              <div className="mt-6 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.05]">
-                <img
-                  src="/dokumentasi/penyaluranberasbulanan.webp"
-                  alt="Dokumentasi Penyaluran Beras Bulanan KJWJA"
-                  loading="lazy"
-                  className="h-48 w-full object-cover sm:h-52"
-                />
-              </div>
-            </div>
-
-            <AnimatedContent
-              stagger={0.08}
-              distance={28}
-              duration={0.65}
-              className="grid gap-4 sm:grid-cols-2 lg:col-span-7"
-            >
-              {ACHIEVEMENTS.map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-2xl border border-white/12 bg-white/[0.06] p-5"
-                >
-                  <h3 className="text-base font-extrabold leading-snug text-white">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/80">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
-            </AnimatedContent>
-          </div>
-
-          <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-white/12 pt-6 sm:flex-row sm:items-center">
-            <p className="text-sm text-white/85">
-              Ingin bersinergi, menjadi anggota, atau berkonsultasi mengenai
-              layanan dan produk KJWJA?
+      {/* 8. KEGIATAN & UNIT USAHA LENGKAP (4 PILAR UTAMA) */}
+      <section
+        id="unit-usaha-prestasi"
+        className="scroll-mt-28 border-t border-neutral-200 bg-[#F8FAFC] py-10 sm:py-12"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#04202E] sm:text-3xl">
+              Kegiatan &amp; <span className="text-[#1786B4]">Unit Usaha Lengkap</span>
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#2A0800]/75 sm:text-sm">
+              Aktivitas KJWJA terbagi menjadi empat pilar utama yang bergerak
+              di sektor jasa, perdagangan, dan pemberdayaan sosial.
             </p>
-            <div className="flex flex-wrap gap-3">
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-4 py-2.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-white/10 sm:text-sm"
-              >
-                <Instagram className="h-4 w-4" />
-                Instagram KJWJA
-              </a>
-              <a
-                href={adminWaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#1786B4] px-5 py-2.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#0F5E83] sm:text-sm"
-              >
-                <MessageCircle className="h-4 w-4" />
-                Hubungi Admin via WhatsApp
-              </a>
-            </div>
           </div>
+
+          <AnimatedContent
+            stagger={0.09}
+            distance={32}
+            duration={0.65}
+            className="mt-7 grid gap-6 md:grid-cols-2"
+          >
+            {BUSINESS_PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <article
+                  key={pillar.id}
+                  className="interactive-card overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs"
+                >
+                  <div className="relative h-44 w-full overflow-hidden border-b border-neutral-200 bg-[#04202E]">
+                    <img
+                      src={pillar.photoSrc}
+                      alt={pillar.photoAlt}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-center"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04202E]/85 via-[#04202E]/30 to-transparent"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 flex items-center gap-2.5 p-4 text-white">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1786B4] text-white">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <h3 className="text-base font-extrabold leading-snug drop-shadow-xs sm:text-lg">
+                        {pillar.title}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3.5 p-5 sm:p-6">
+                    {pillar.items.map((sub) => (
+                      <div
+                        key={sub.subtitle}
+                        className="rounded-xl border border-neutral-100 bg-[#F8FAFC] p-3.5"
+                      >
+                        <h4 className="text-xs font-extrabold text-[#04202E] sm:text-sm">
+                          {sub.subtitle}
+                        </h4>
+                        <p className="mt-1 text-xs leading-relaxed text-[#2A0800]/80">
+                          {sub.detail}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
+          </AnimatedContent>
         </div>
       </section>
 
-      {/* MODAL DETAIL INISIATOR & PENGGERAK */}
+      {/* 9. PRESTASI & PENCAPAIAN YANG DIBANGGAKAN */}
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+        <AnimatedContent
+          stagger={0.09}
+          distance={30}
+          duration={0.65}
+          className="grid gap-8 lg:grid-cols-12 lg:items-start"
+        >
+          <div className="lg:col-span-5">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#04202E] sm:text-3xl">
+              Prestasi &amp; <span className="text-[#1786B4]">Pencapaian</span>
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#2A0800]/80 sm:text-sm">
+              Sebagai koperasi rintisan tingkat akar rumput, pencapaian yang
+              menjadi kebanggaan KJWJA lahir dari konsistensi dan gotong royong.
+            </p>
+
+            <div className="mt-5 overflow-hidden rounded-3xl border border-neutral-200 bg-[#F8FAFC] shadow-xs">
+              <img
+                src={ACHIEVEMENT_PHOTO_SRC}
+                alt="Dokumentasi gerakan distribusi beras bulanan KJWJA"
+                loading="lazy"
+                className="h-64 w-full object-cover object-center"
+              />
+              <div className="border-t border-neutral-200 bg-white px-5 py-3.5 text-xs text-[#2A0800]/75">
+                <p className="font-bold text-[#04202E]">
+                  Gerakan Distribusi Beras Bulanan
+                </p>
+                <p className="mt-0.5">
+                  Sinergi donatur (&ldquo;ayah bunda&rdquo;) dan anggota untuk
+                  ketahanan pangan warga sekitar.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-3.5 lg:col-span-7">
+            {ACHIEVEMENTS.map((ach) => (
+              <article
+                key={ach.id}
+                className="interactive-card flex items-start gap-3.5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xs"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E1F2FA] text-[#1786B4]">
+                  <Award className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-extrabold text-[#04202E] sm:text-base">
+                    {ach.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#2A0800]/80 sm:text-sm">
+                    {ach.description}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </AnimatedContent>
+      </section>
+
+      {/* MODAL DETAIL INISIATOR & PENGGERAK KJWJA */}
       {selectedInitiator && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="initiator-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#04202E]/60 p-4"
+          className="modal-backdrop-enter fixed inset-0 z-50 flex items-end justify-center bg-[#04202E]/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
           onClick={() => setSelectedInitiator(null)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-xl sm:p-8"
+            className="modal-panel-enter max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl sm:rounded-2xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Indikator Geser Bottom-Sheet Khusus Mobile */}
+            <div
+              aria-hidden="true"
+              className="mx-auto mb-3.5 h-1.5 w-12 rounded-full bg-neutral-300 sm:hidden"
+            />
+
             <div className="flex items-start justify-between gap-4 border-b border-neutral-200 pb-4">
-              <div className="flex items-center gap-3.5">
-                {selectedInitiator.photoUrl ? (
-                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full border border-neutral-200 bg-[#F1F5F9]">
-                    <img
-                      src={selectedInitiator.photoUrl}
-                      alt={selectedInitiator.photoAlt || selectedInitiator.name}
-                      className="h-full w-full object-cover object-top"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-[#F1F5F9]">
-                    {React.createElement(selectedInitiator.icon, {
-                      className: "h-6 w-6 text-[#1786B4]",
-                    })}
-                  </div>
-                )}
+              <div className="flex items-start gap-3.5">
+                <img
+                  src={selectedInitiator.photoSrc}
+                  alt={selectedInitiator.photoAlt}
+                  className="h-12 w-12 shrink-0 rounded-full border border-neutral-200 object-cover object-center"
+                />
                 <div>
+                  <span className="text-xs font-bold text-[#1786B4]">
+                    {selectedInitiator.role}
+                  </span>
                   <h3
                     id="initiator-modal-title"
-                    className="text-lg font-extrabold text-[#04202E]"
+                    className="mt-0.5 text-lg font-extrabold text-[#04202E] sm:text-xl"
                   >
                     {selectedInitiator.fullTitle || selectedInitiator.name}
                   </h3>
-                  <p className="text-xs font-semibold text-[#1786B4]">
-                    {selectedInitiator.role}
+                  <p className="mt-0.5 text-xs text-[#2A0800]/70">
+                    {selectedInitiator.affiliation}
                   </p>
                 </div>
               </div>
@@ -1146,188 +1159,130 @@ export default function ProfilPage() {
                 type="button"
                 aria-label="Tutup detail tokoh"
                 onClick={() => setSelectedInitiator(null)}
-                className="rounded-xl border border-neutral-200 p-2 text-[#04202E] transition-colors duration-150 hover:bg-[#F8FAFC]"
+                className="interactive-btn rounded-xl border border-neutral-200 p-2 text-[#04202E] hover:bg-[#F8FAFC] sm:rounded-lg"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
-            {selectedInitiator.isFounder ? (
-              <div className="mt-5 space-y-6 text-sm">
-                <p className="leading-relaxed text-[#2A0800]/85">
-                  {selectedInitiator.description}
-                </p>
+            <div className="mt-5 space-y-5 text-sm leading-relaxed text-[#2A0800]/85">
+              <p>{selectedInitiator.description}</p>
 
-                {/* 1. Data Diri & Latar Belakang Pendidikan */}
-                <div className="rounded-2xl border border-neutral-200 bg-[#F8FAFC] p-4 sm:p-5">
-                  <div className="flex items-center gap-2">
-                    <GraduationCap className="h-4 w-4 text-[#1786B4]" />
-                    <h4 className="text-sm font-extrabold text-[#04202E]">
-                      1. Data Diri & Latar Belakang Pendidikan
-                    </h4>
-                  </div>
-
-                  <dl className="mt-3 space-y-2.5 text-sm">
-                    <div className="grid gap-1 sm:grid-cols-12">
-                      <dt className="font-bold text-[#04202E] sm:col-span-4">
-                        Nama & Gelar
-                      </dt>
-                      <dd className="text-[#2A0800]/85 sm:col-span-8">
-                        {selectedInitiator.fullTitle}
-                      </dd>
-                    </div>
-                    <div className="grid gap-1 border-t border-neutral-200/70 pt-2 sm:grid-cols-12">
-                      <dt className="font-bold text-[#04202E] sm:col-span-4">
-                        Domisili
-                      </dt>
-                      <dd className="text-[#2A0800]/85 sm:col-span-8">
-                        {selectedInitiator.domicile}
-                      </dd>
-                    </div>
-                    {selectedInitiator.education.map((edu) => (
-                      <div
-                        key={edu.level}
-                        className="grid gap-1 border-t border-neutral-200/70 pt-2 sm:grid-cols-12"
-                      >
-                        <dt className="font-bold text-[#04202E] sm:col-span-4">
-                          {edu.level}
-                        </dt>
-                        <dd className="text-[#2A0800]/85 sm:col-span-8">
-                          {edu.institution}
-                        </dd>
-                      </div>
-                    ))}
-                    <div className="grid gap-1 border-t border-neutral-200/70 pt-2 sm:grid-cols-12">
-                      <dt className="font-bold text-[#04202E] sm:col-span-4">
-                        Instagram Pribadi
-                      </dt>
-                      <dd className="space-y-1.5 sm:col-span-8">
-                        {selectedInitiator.socialAccounts.map((acc) => (
-                          <div key={acc.handle}>
-                            <a
-                              href={acc.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 font-bold text-[#1786B4] transition-colors duration-150 hover:text-[#0F5E83]"
-                            >
-                              <Instagram className="h-3.5 w-3.5" />
-                              {acc.handle}
-                              <ExternalLink className="h-3 w-3" />
-                            </a>
-                            <span className="block text-xs text-[#2A0800]/75">
-                              {acc.note}
-                            </span>
-                          </div>
-                        ))}
-                      </dd>
-                    </div>
-                  </dl>
+              {selectedInitiator.locationNote && (
+                <div className="flex items-start gap-2 rounded-xl border border-neutral-200 bg-[#F8FAFC] p-3.5 text-xs">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#1786B4]" />
+                  <span>{selectedInitiator.locationNote}</span>
                 </div>
+              )}
 
-                {/* 2. Perjalanan Karier & Jabatan Organisasi */}
+              {/* Riwayat Pendidikan (Khusus Pendiri) */}
+              {selectedInitiator.education && (
+                <div className="rounded-xl border border-neutral-200 bg-[#F8FAFC] p-4">
+                  <h4 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-[#04202E]">
+                    <GraduationCap className="h-4 w-4 text-[#1786B4]" />
+                    Latar Belakang Pendidikan
+                  </h4>
+                  <ul className="mt-2.5 space-y-2 text-xs">
+                    {selectedInitiator.education.map((edu) => (
+                      <li key={edu.level}>
+                        <span className="font-bold text-[#04202E]">
+                          {edu.level}:{" "}
+                        </span>
+                        <span>{edu.institution}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Perjalanan Karier & Jabatan Organisasi (Khusus Pendiri) */}
+              {selectedInitiator.careerAndRoles && (
                 <div>
-                  <div className="flex items-center gap-2">
+                  <h4 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-[#04202E]">
                     <Briefcase className="h-4 w-4 text-[#1786B4]" />
-                    <h4 className="text-sm font-extrabold text-[#04202E]">
-                      2. Perjalanan Karier & Jabatan Organisasi
-                    </h4>
-                  </div>
-
-                  <ul className="mt-3 space-y-2 text-sm leading-relaxed text-[#2A0800]/85">
+                    Perjalanan Karier &amp; Jabatan Organisasi
+                  </h4>
+                  <ul className="mt-2.5 space-y-2 text-xs">
                     {selectedInitiator.careerAndRoles.map((roleItem) => (
                       <li
                         key={roleItem}
-                        className="border-l-2 border-[#1786B4]/50 pl-3.5"
+                        className="rounded-lg border border-neutral-200 px-3.5 py-2.5"
                       >
                         {roleItem}
                       </li>
                     ))}
                   </ul>
                 </div>
+              )}
 
-                {/* 3. Hal-Hal Penting & Kiprah yang Dilakukan */}
+              {/* Kiprah Utama (Khusus Pendiri) */}
+              {selectedInitiator.keyContributions && (
                 <div>
-                  <div className="flex items-center gap-2">
-                    <HeartHandshake className="h-4 w-4 text-[#1786B4]" />
-                    <h4 className="text-sm font-extrabold text-[#04202E]">
-                      3. Program Nyata & Kiprah Utama
-                    </h4>
-                  </div>
-
-                  <div className="mt-3 space-y-3">
+                  <h4 className="text-xs font-extrabold uppercase tracking-wide text-[#04202E]">
+                    Kiprah &amp; Pengabdian Utama
+                  </h4>
+                  <div className="mt-2.5 space-y-2.5">
                     {selectedInitiator.keyContributions.map((item) => (
                       <div
                         key={item.title}
-                        className="rounded-xl border border-neutral-200 p-3.5"
+                        className="rounded-xl border border-neutral-200 bg-[#F8FAFC] p-3.5 text-xs"
                       >
                         <p className="font-bold text-[#04202E]">{item.title}</p>
-                        <p className="mt-1 text-sm leading-relaxed text-[#2A0800]/80">
+                        <p className="mt-1 leading-relaxed text-[#2A0800]/80">
                           {item.detail}
                         </p>
                       </div>
                     ))}
                   </div>
                 </div>
-              </div>
-            ) : (
-              <div className="mt-5 space-y-4 text-sm">
-                <div className="rounded-xl bg-[#F8FAFC] p-3.5">
-                  <span className="block text-xs font-bold text-[#04202E]/60">
-                    Afiliasi & Kedudukan
-                  </span>
-                  <span className="mt-0.5 block font-semibold text-[#04202E]">
-                    {selectedInitiator.affiliation}
-                  </span>
+              )}
+
+              {/* Akun Media Sosial Dakwah & Edukasi (Khusus Pendiri) */}
+              {selectedInitiator.socialAccounts && (
+                <div>
+                  <h4 className="text-xs font-extrabold uppercase tracking-wide text-[#04202E]">
+                    Kanal Edukasi &amp; Media Sosial
+                  </h4>
+                  <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
+                    {selectedInitiator.socialAccounts.map((acc) => (
+                      <a
+                        key={acc.handle}
+                        href={acc.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="interactive-card rounded-xl border border-neutral-200 p-3 text-xs hover:border-[#1786B4]"
+                      >
+                        <span className="inline-flex items-center gap-1.5 font-bold text-[#1786B4]">
+                          <Instagram className="h-3.5 w-3.5" />
+                          {acc.handle}
+                          <ArrowUpRight className="h-3 w-3" />
+                        </span>
+                        <p className="mt-1 text-[#2A0800]/75">{acc.note}</p>
+                      </a>
+                    ))}
+                  </div>
                 </div>
+              )}
+            </div>
 
-                <p className="leading-relaxed text-[#2A0800]/85">
-                  {selectedInitiator.description}
-                </p>
-
-                <div className="grid grid-cols-3 gap-2 rounded-2xl border border-neutral-200 p-3.5 text-center">
-                  {selectedInitiator.metrics.map((metric) => (
-                    <div key={metric.label}>
-                      <p className="tabular-nums text-sm font-extrabold text-[#04202E]">
-                        {metric.count ? (
-                          <CountUp
-                            from={metric.count.from}
-                            to={metric.count.to}
-                            prefix={metric.count.prefix || ""}
-                            suffix={metric.count.suffix || ""}
-                            duration={1.1}
-                            trigger="load"
-                          />
-                        ) : (
-                          metric.value
-                        )}
-                      </p>
-                      <p className="mt-0.5 text-xs text-[#04202E]/60">
-                        {metric.label}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="mt-6 flex flex-col gap-2.5 border-t border-neutral-200 pt-4 sm:flex-row sm:justify-end">
+            <div className="mt-7 flex flex-col justify-end gap-2.5 border-t border-neutral-200 pt-5 sm:flex-row">
               <button
                 type="button"
                 onClick={() => setSelectedInitiator(null)}
-                className="rounded-full border border-neutral-300 px-5 py-2.5 text-xs font-bold text-[#04202E] transition-colors duration-150 hover:bg-[#F8FAFC]"
+                className="interactive-btn rounded-xl border border-neutral-300 px-5 py-2.5 text-sm font-semibold text-[#04202E] hover:bg-[#F8FAFC] sm:rounded-lg"
               >
                 Tutup
               </button>
               <a
                 href={buildWhatsAppUrl(
-                  `Halo Admin KJWJA, saya ingin berkonsultasi terkait profil & peran ${selectedInitiator.name}.`
+                  `Halo Admin KJWJA, saya ingin berkonsultasi mengenai informasi terkait ${selectedInitiator.name}.`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1786B4] px-5 py-2.5 text-xs font-bold text-white transition-colors duration-150 hover:bg-[#0F5E83]"
+                className="interactive-btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#1786B4] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0F5E83] sm:rounded-lg"
               >
                 <MessageCircle className="h-4 w-4" />
-                Hubungi Admin
+                Hubungi Admin via WA
               </a>
             </div>
           </div>

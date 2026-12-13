@@ -140,7 +140,7 @@ export default function App() {
         onSelectProduct={setSelectedProduct}
       />
 
-      <div className="flex-1">
+      <div key={activePage} className="page-stage-enter flex-1">
         {activePage === "dashboard" && (
           <DashboardPage
             onNavigate={handleNavigate}

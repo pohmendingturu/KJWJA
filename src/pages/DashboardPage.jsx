@@ -298,14 +298,14 @@ export default function DashboardPage({
               <p className="hero-stagger-item text-xs font-semibold text-[#4FB3DA] drop-shadow-xs sm:text-sm md:text-white/95">
                 KJWJA Koperasi Indonesia
               </p>
-              <h1 className="hero-stagger-item mt-2 text-lg font-extrabold leading-snug tracking-tight text-white drop-shadow-xs sm:text-xl lg:text-[22px]">
+              <h1 className="hero-stagger-item mt-2 text-lg font-bold leading-snug tracking-tight text-white drop-shadow-xs sm:text-xl lg:text-[22px]">
                 Koperasi yang berbasis di wilayah Yogyakarta dengan fokus pada wisata religi dan ziarah, disertai perdagangan bersama dan program ekonomi masyarakat.
               </h1>
               <div className="hero-stagger-item mt-5">
                 <button
                   type="button"
                   onClick={() => onNavigate("biro-jasa")}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-bold text-[#04202E] shadow-sm transition-colors duration-150 hover:bg-[#E1F2FA] active:scale-[0.98] sm:rounded-lg sm:py-2.5 sm:text-sm"
+                  className="interactive-btn inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-bold text-[#04202E] shadow-sm hover:bg-[#E1F2FA] sm:rounded-lg sm:py-2.5 sm:text-sm"
                 >
                   Jelajahi Layanan KJWJA
                   <ChevronRight className="h-4 w-4" />
@@ -381,7 +381,7 @@ export default function DashboardPage({
               return (
                 <article
                   key={`mobile-${product.id}`}
-                  className="flex w-[82vw] max-w-[310px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs transition-transform duration-150 active:scale-[0.99]"
+                  className="interactive-card flex w-[82vw] max-w-[310px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs"
                 >
                   <div>
                     <button
@@ -439,7 +439,7 @@ export default function DashboardPage({
                     <button
                       type="button"
                       onClick={() => onSelectProduct(product)}
-                      className="flex-1 rounded-xl border border-neutral-300 py-2.5 text-xs font-semibold text-[#04202E] active:bg-[#F8FAFC]"
+                      className="interactive-btn flex-1 rounded-xl border border-neutral-300 py-2.5 text-xs font-semibold text-[#04202E] active:bg-[#F8FAFC]"
                     >
                       Detail
                     </button>
@@ -457,7 +457,7 @@ export default function DashboardPage({
                           priceOrBadge: product.priceLabel,
                         })
                       }
-                      className="inline-flex items-center justify-center rounded-xl border border-neutral-300 px-3 py-2.5 text-xs font-semibold text-[#04202E] active:border-[#1786B4]"
+                      className="interactive-btn inline-flex items-center justify-center rounded-xl border border-neutral-300 px-3 py-2.5 text-xs font-semibold text-[#04202E] active:border-[#1786B4]"
                     >
                       <Share2 className="h-3.5 w-3.5 text-[#1786B4]" />
                     </button>
@@ -465,7 +465,7 @@ export default function DashboardPage({
                       href={productWaUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1786B4] py-2.5 text-xs font-semibold text-white active:bg-[#0F5E83]"
+                      className="interactive-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1786B4] py-2.5 text-xs font-semibold text-white active:bg-[#0F5E83]"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                       Beli (WA)
@@ -487,7 +487,7 @@ export default function DashboardPage({
                     type="button"
                     aria-label={`Geser ke produk ${prd.name}`}
                     onClick={() => scrollToSwipeCard(productSwipeRef, idx)}
-                    className={`h-2 rounded-full transition-all duration-200 ${
+                    className={`interactive-btn h-2 rounded-full transition-all duration-200 ${
                       isActive
                         ? "w-6 bg-[#1786B4]"
                         : "w-2 bg-neutral-300 hover:bg-neutral-400"
@@ -507,7 +507,7 @@ export default function DashboardPage({
               aria-label="Produk sebelumnya"
               onClick={handlePrevProducts}
               disabled={safeProductPageIndex === 0}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-neutral-300 bg-white text-[#04202E] shadow-xs transition-colors duration-150 hover:border-[#1786B4] hover:bg-[#E1F2FA]/50 hover:text-[#1786B4] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-neutral-300 disabled:hover:bg-white disabled:hover:text-[#04202E]"
+              className="interactive-btn inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-neutral-300 bg-white text-[#04202E] shadow-xs hover:border-[#1786B4] hover:bg-[#E1F2FA]/50 hover:text-[#1786B4] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-neutral-300 disabled:hover:bg-white disabled:hover:text-[#04202E]"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -529,7 +529,7 @@ export default function DashboardPage({
                 return (
                   <article
                     key={product.id}
-                    className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-5 shadow-xs transition-shadow duration-150 hover:shadow-md"
+                    className="interactive-card flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-5 shadow-xs hover:border-[#1786B4]/60 hover:shadow-md"
                   >
                     <div>
                       <button
@@ -587,7 +587,7 @@ export default function DashboardPage({
                       <button
                         type="button"
                         onClick={() => onSelectProduct(product)}
-                        className="flex-1 rounded-lg border border-neutral-300 py-2 text-xs font-semibold text-[#04202E] transition-colors duration-150 hover:bg-[#F8FAFC]"
+                        className="interactive-btn flex-1 rounded-lg border border-neutral-300 py-2 text-xs font-semibold text-[#04202E] hover:bg-[#F8FAFC]"
                       >
                         Detail
                       </button>
@@ -605,7 +605,7 @@ export default function DashboardPage({
                             priceOrBadge: product.priceLabel,
                           })
                         }
-                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-neutral-300 px-2.5 py-2 text-xs font-semibold text-[#04202E] transition-colors duration-150 hover:border-[#1786B4] hover:text-[#1786B4]"
+                        className="interactive-btn inline-flex items-center justify-center gap-1 rounded-lg border border-neutral-300 px-2.5 py-2 text-xs font-semibold text-[#04202E] hover:border-[#1786B4] hover:text-[#1786B4]"
                       >
                         <Share2 className="h-3.5 w-3.5 text-[#1786B4]" />
                         <span>Bagikan</span>
@@ -614,7 +614,7 @@ export default function DashboardPage({
                         href={productWaUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1786B4] py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#0F5E83]"
+                        className="interactive-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1786B4] py-2 text-xs font-semibold text-white hover:bg-[#0F5E83]"
                       >
                         <MessageCircle className="h-3.5 w-3.5" />
                         Beli (WA)
@@ -632,7 +632,7 @@ export default function DashboardPage({
               aria-label="Produk berikutnya"
               onClick={handleNextProducts}
               disabled={safeProductPageIndex >= maxProductPageIndex}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-neutral-300 bg-white text-[#04202E] shadow-xs transition-colors duration-150 hover:border-[#1786B4] hover:bg-[#E1F2FA]/50 hover:text-[#1786B4] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-neutral-300 disabled:hover:bg-white disabled:hover:text-[#04202E]"
+              className="interactive-btn inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-neutral-300 bg-white text-[#04202E] shadow-xs hover:border-[#1786B4] hover:bg-[#E1F2FA]/50 hover:text-[#1786B4] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-neutral-300 disabled:hover:bg-white disabled:hover:text-[#04202E]"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -644,7 +644,7 @@ export default function DashboardPage({
           <button
             type="button"
             onClick={() => onNavigate("produk")}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#04202E] px-6 py-2.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#1786B4] active:scale-[0.98] sm:rounded-lg sm:text-sm"
+            className="interactive-btn inline-flex items-center gap-2 rounded-xl bg-[#04202E] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#1786B4] sm:rounded-lg sm:text-sm"
           >
             Lihat Semua Produk
             <ArrowRight className="h-4 w-4" />
@@ -667,7 +667,7 @@ export default function DashboardPage({
             <button
               type="button"
               onClick={() => onNavigate("biro-jasa")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1786B4] px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#0F5E83] active:scale-[0.98] sm:rounded-lg sm:text-sm"
+              className="interactive-btn inline-flex items-center gap-1.5 rounded-xl bg-[#1786B4] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F5E83] sm:rounded-lg sm:text-sm"
             >
               Semua Layanan
               <ArrowRight className="h-4 w-4" />
@@ -688,7 +688,7 @@ export default function DashboardPage({
               className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {/* Kartu 1: Panduan Konsultasi */}
-              <div className="flex w-[84vw] max-w-[320px] shrink-0 snap-start flex-col justify-between rounded-2xl bg-[#04202E] p-5 text-white">
+              <div className="interactive-card flex w-[84vw] max-w-[320px] shrink-0 snap-start flex-col justify-between rounded-2xl bg-[#04202E] p-5 text-white">
                 <div>
                   <FileCheck2 className="h-8 w-8 text-[#4FB3DA]" />
                   <h3 className="mt-4 text-lg font-extrabold leading-snug">
@@ -702,7 +702,7 @@ export default function DashboardPage({
                   href={adminWaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1786B4] px-4 py-2.5 text-xs font-semibold text-white active:bg-[#0F5E83]"
+                  className="interactive-btn mt-5 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1786B4] px-4 py-2.5 text-xs font-semibold text-white active:bg-[#0F5E83]"
                 >
                   Konsultasi Berkas
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -713,7 +713,7 @@ export default function DashboardPage({
               {VEHICLE_SERVICES.map((service) => (
                 <div
                   key={`mobile-${service.id}`}
-                  className="flex w-[84vw] max-w-[320px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs"
+                  className="interactive-card flex w-[84vw] max-w-[320px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs"
                 >
                   <div>
                     <span className="inline-block rounded bg-[#E1F2FA] px-2.5 py-1 text-xs font-bold text-[#0F5E83]">
@@ -733,7 +733,7 @@ export default function DashboardPage({
                     <button
                       type="button"
                       onClick={() => onSelectService(service)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-neutral-300 py-2.5 text-xs font-semibold text-[#04202E] active:border-[#1786B4]"
+                      className="interactive-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-neutral-300 py-2.5 text-xs font-semibold text-[#04202E] active:border-[#1786B4]"
                     >
                       Syarat &amp; Alur
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -752,7 +752,7 @@ export default function DashboardPage({
                           priceOrBadge: `Kode: ${service.code}`,
                         })
                       }
-                      className="inline-flex items-center justify-center rounded-xl border border-neutral-300 px-3 py-2.5 text-xs font-semibold text-[#04202E] active:border-[#1786B4]"
+                      className="interactive-btn inline-flex items-center justify-center rounded-xl border border-neutral-300 px-3 py-2.5 text-xs font-semibold text-[#04202E] active:border-[#1786B4]"
                     >
                       <Share2 className="h-3.5 w-3.5 text-[#1786B4]" />
                     </button>
@@ -771,7 +771,7 @@ export default function DashboardPage({
                     type="button"
                     aria-label={`Geser ke kartu layanan ${idx + 1}`}
                     onClick={() => scrollToSwipeCard(serviceSwipeRef, idx)}
-                    className={`h-2 rounded-full transition-all duration-200 ${
+                    className={`interactive-btn h-2 rounded-full transition-all duration-200 ${
                       isActive
                         ? "w-6 bg-[#1786B4]"
                         : "w-2 bg-neutral-300 hover:bg-neutral-400"
@@ -790,7 +790,7 @@ export default function DashboardPage({
             className="mt-7 hidden gap-5 sm:grid lg:grid-cols-3"
           >
             {/* Kartu 1: Panduan Konsultasi */}
-            <div className="flex flex-col justify-between rounded-xl bg-[#04202E] p-6 text-white">
+            <div className="interactive-card flex flex-col justify-between rounded-xl bg-[#04202E] p-6 text-white">
               <div>
                 <FileCheck2 className="h-8 w-8 text-[#4FB3DA]" />
                 <h3 className="mt-4 text-lg font-extrabold leading-snug">
@@ -804,7 +804,7 @@ export default function DashboardPage({
                 href={adminWaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1786B4] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0F5E83]"
+                className="interactive-btn mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1786B4] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0F5E83]"
               >
                 Konsultasi Berkas
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -815,7 +815,7 @@ export default function DashboardPage({
             {VEHICLE_SERVICES.map((service) => (
               <div
                 key={service.id}
-                className="flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-6 transition-colors duration-150 hover:border-[#1786B4]"
+                className="interactive-card flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-6 hover:border-[#1786B4]"
               >
                 <div>
                   <span className="inline-block rounded bg-[#E1F2FA] px-2.5 py-1 text-xs font-bold text-[#0F5E83]">
@@ -835,7 +835,7 @@ export default function DashboardPage({
                   <button
                     type="button"
                     onClick={() => onSelectService(service)}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-neutral-300 py-2.5 text-xs font-semibold text-[#04202E] transition-colors duration-150 hover:border-[#1786B4] hover:text-[#1786B4]"
+                    className="interactive-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-neutral-300 py-2.5 text-xs font-semibold text-[#04202E] hover:border-[#1786B4] hover:text-[#1786B4]"
                   >
                     Syarat &amp; Alur
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -854,7 +854,7 @@ export default function DashboardPage({
                         priceOrBadge: `Kode: ${service.code}`,
                       })
                     }
-                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-neutral-300 px-3 py-2.5 text-xs font-semibold text-[#04202E] transition-colors duration-150 hover:border-[#1786B4] hover:text-[#1786B4]"
+                    className="interactive-btn inline-flex items-center justify-center gap-1 rounded-lg border border-neutral-300 px-3 py-2.5 text-xs font-semibold text-[#04202E] hover:border-[#1786B4] hover:text-[#1786B4]"
                   >
                     <Share2 className="h-3.5 w-3.5 text-[#1786B4]" />
                     <span>Bagikan</span>
@@ -925,7 +925,7 @@ export default function DashboardPage({
                   onNavigate(link.targetPage);
                 }
               }}
-              className="flex w-[124px] shrink-0 snap-start flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-white px-3 py-4 text-center shadow-xs transition-transform duration-150 active:scale-95 active:border-[#1786B4]"
+              className="interactive-card interactive-btn flex w-[124px] shrink-0 snap-start flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-white px-3 py-4 text-center shadow-xs active:border-[#1786B4]"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E1F2FA] text-[#0F5E83]">
                 {link.serviceId ? (
@@ -962,7 +962,7 @@ export default function DashboardPage({
                   onNavigate(link.targetPage);
                 }
               }}
-              className="flex flex-col items-center justify-center rounded-xl border border-neutral-200 bg-white px-3 py-4 text-center transition-colors duration-150 hover:border-[#1786B4] hover:bg-[#F8FAFC]"
+              className="interactive-card interactive-btn flex flex-col items-center justify-center rounded-xl border border-neutral-200 bg-white px-3 py-4 text-center hover:border-[#1786B4] hover:bg-[#F8FAFC]"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E1F2FA] text-[#0F5E83]">
                 {link.serviceId ? (
@@ -1049,7 +1049,7 @@ export default function DashboardPage({
               {ANNOUNCEMENTS.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-xl border border-neutral-200 bg-white p-4 shadow-2xs"
+                  className="interactive-card rounded-xl border border-neutral-200 bg-white p-4 shadow-2xs"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-bold text-[#1786B4]">
@@ -1073,7 +1073,7 @@ export default function DashboardPage({
             <button
               type="button"
               onClick={() => onNavigate("profil")}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#1786B4] px-4 py-2.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#0F5E83] active:scale-[0.98] sm:rounded-lg sm:py-2"
+              className="interactive-btn mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#1786B4] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0F5E83] sm:rounded-lg sm:py-2"
             >
               Selengkapnya
               <ArrowRight className="h-3.5 w-3.5" />

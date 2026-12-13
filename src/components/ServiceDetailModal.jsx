@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   X,
   CheckCircle2,
@@ -13,6 +13,25 @@ import ShareItemModal from "./ShareItemModal";
 
 export default function ServiceDetailModal({ service, onClose, onShareItem }) {
   const [localShareItem, setLocalShareItem] = useState(null);
+
+  useEffect(() => {
+    if (!service) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        onClose?.();
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [service, onClose]);
 
   if (!service) return null;
 
@@ -43,13 +62,19 @@ export default function ServiceDetailModal({ service, onClose, onShareItem }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="service-modal-title"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[#04202E]/60 p-4"
+        className="modal-backdrop-enter fixed inset-0 z-50 flex items-end justify-center bg-[#04202E]/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
         onClick={onClose}
       >
         <div
-          className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl sm:p-8"
+          className="modal-panel-enter max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl sm:rounded-2xl sm:p-8"
           onClick={(e) => e.stopPropagation()}
         >
+          {/* Indikator Geser Bottom-Sheet Khusus Mobile */}
+          <div
+            aria-hidden="true"
+            className="mx-auto mb-3.5 h-1.5 w-12 rounded-full bg-neutral-300 sm:hidden"
+          />
+
           {/* Header Modal */}
           <div className="flex items-start justify-between gap-4 border-b border-neutral-200 pb-4">
             <div className="flex items-start gap-3">
@@ -74,7 +99,7 @@ export default function ServiceDetailModal({ service, onClose, onShareItem }) {
               type="button"
               aria-label="Tutup rincian layanan"
               onClick={onClose}
-              className="rounded-lg border border-neutral-200 p-2 text-[#04202E] hover:bg-[#F8FAFC]"
+              className="interactive-btn rounded-xl border border-neutral-200 p-2 text-[#04202E] hover:bg-[#F8FAFC] sm:rounded-lg"
             >
               <X className="h-5 w-5" />
             </button>
@@ -173,14 +198,14 @@ export default function ServiceDetailModal({ service, onClose, onShareItem }) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-neutral-300 px-4 py-2.5 text-sm font-semibold text-[#04202E] hover:bg-[#F8FAFC]"
+              className="interactive-btn rounded-xl border border-neutral-300 px-4 py-2.5 text-sm font-semibold text-[#04202E] hover:bg-[#F8FAFC] sm:rounded-lg"
             >
               Tutup
             </button>
             <button
               type="button"
               onClick={handleOpenShare}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#04202E] transition-colors duration-150 hover:border-[#1786B4] hover:text-[#1786B4]"
+              className="interactive-btn inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#04202E] hover:border-[#1786B4] hover:text-[#1786B4] sm:rounded-lg"
             >
               <Share2 className="h-4 w-4 text-[#1786B4]" />
               <span>Bagikan</span>
@@ -189,7 +214,7 @@ export default function ServiceDetailModal({ service, onClose, onShareItem }) {
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1786B4] px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0F5E83]"
+              className="interactive-btn inline-flex items-center justify-center gap-2 rounded-xl bg-[#1786B4] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0F5E83] sm:rounded-lg"
             >
               <MessageCircle className="h-4 w-4" />
               Konsultasi / Ajukan via WhatsApp

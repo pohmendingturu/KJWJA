@@ -140,7 +140,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
                 href={generalServiceWaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1786B4] px-5 py-3 text-xs font-bold text-white transition-colors duration-150 hover:bg-[#0F5E83] active:scale-[0.98] sm:w-auto sm:text-sm"
+                className="interactive-btn inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1786B4] px-5 py-3 text-xs font-bold text-white hover:bg-[#0F5E83] sm:w-auto sm:text-sm"
               >
                 <MessageCircle className="h-4 w-4" />
                 Konsultasi Berkas via WA
@@ -173,7 +173,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setSelectedCategory(category)}
-                  className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition-colors duration-150 active:scale-95 sm:text-sm ${
+                  className={`interactive-btn shrink-0 rounded-full px-4 py-2 text-xs font-bold sm:text-sm ${
                     isActive
                       ? "bg-[#04202E] text-white"
                       : "border border-neutral-200 bg-[#F8FAFC] text-[#04202E]/75 hover:border-[#1786B4] hover:text-[#04202E]"
@@ -231,7 +231,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
                   setSearchTerm("");
                   setSelectedCategory("Semua");
                 }}
-                className="mt-4 rounded-lg bg-[#1786B4] px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#0F5E83]"
+                className="interactive-btn mt-4 rounded-lg bg-[#1786B4] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F5E83]"
               >
                 Reset Filter Jasa
               </button>
@@ -255,7 +255,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
               return (
                 <article
                   key={service.id}
-                  className="flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs transition-colors duration-150 hover:border-[#1786B4]"
+                  className="interactive-card flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs hover:border-[#1786B4] hover:shadow-md"
                 >
                   <div>
                     {/* Visual Layanan */}
@@ -325,7 +325,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
                     <button
                       type="button"
                       onClick={() => onSelectService?.(service)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-bold text-[#04202E] transition-colors duration-150 hover:bg-[#F8FAFC] active:scale-[0.98] sm:rounded-lg"
+                      className="interactive-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-bold text-[#04202E] hover:bg-[#F8FAFC] sm:rounded-lg"
                     >
                       <FileText className="h-3.5 w-3.5 text-[#1786B4]" />
                       Syarat &amp; Rincian
@@ -336,7 +336,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
                       type="button"
                       aria-label={`Bagikan link ${service.title}`}
                       onClick={() => openShareDialog(service)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-bold text-[#04202E] transition-colors duration-150 hover:border-[#1786B4] hover:text-[#1786B4] active:scale-[0.98] sm:rounded-lg"
+                      className="interactive-btn inline-flex items-center justify-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-bold text-[#04202E] hover:border-[#1786B4] hover:text-[#1786B4] sm:rounded-lg"
                     >
                       <Share2 className="h-3.5 w-3.5 text-[#1786B4]" />
                       <span>Bagikan</span>
@@ -346,7 +346,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
                       href={serviceWaUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#1786B4] px-3.5 py-2.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#0F5E83] active:scale-[0.98] sm:w-auto sm:flex-1 sm:rounded-lg"
+                      className="interactive-btn inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#1786B4] px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-[#0F5E83] sm:w-auto sm:flex-1 sm:rounded-lg"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                       Konsultasi via WA
@@ -383,7 +383,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
               {HOW_IT_WORKS_STEPS.map((item) => (
                 <div
                   key={`mobile-${item.step}`}
-                  className="w-[82vw] max-w-[310px] shrink-0 snap-start rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xs"
+                  className="interactive-card w-[82vw] max-w-[310px] shrink-0 snap-start rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xs"
                 >
                   <p className="text-xs font-extrabold text-[#1786B4]">
                     {item.step}
@@ -407,7 +407,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
                     type="button"
                     aria-label={`Geser ke ${item.step}`}
                     onClick={() => scrollToStepCard(idx)}
-                    className={`h-2 rounded-full transition-all duration-200 ${
+                    className={`interactive-btn h-2 rounded-full transition-all duration-200 ${
                       isActive
                         ? "w-6 bg-[#1786B4]"
                         : "w-2 bg-neutral-300 hover:bg-neutral-400"
@@ -428,7 +428,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
             {HOW_IT_WORKS_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="rounded-2xl border border-neutral-200 bg-white p-6"
+                className="interactive-card rounded-2xl border border-neutral-200 bg-white p-6"
               >
                 <p className="text-xs font-extrabold text-[#1786B4]">
                   {item.step}
