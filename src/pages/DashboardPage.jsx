@@ -275,37 +275,37 @@ export default function DashboardPage({
 
   return (
     <main className="bg-white text-[#04202E]">
-      {/* 1. HERO SECTION (/hero.webp JERNIH + MOBILE CINEMATIC OVERLAY & ANIMASI GSAP) */}
+      {/* 1. HERO SECTION (GAMBAR UTUH 16:9 DI MOBILE + TEKS BERSIH DI BAWAH GAMBAR PADA MOBILE & OVERLAY DI DESKTOP) */}
       <section ref={heroScopeRef} className="bg-[#04202E] text-white">
-        <div className="relative mx-auto min-h-[410px] w-full max-w-[1440px] overflow-hidden sm:min-h-[450px] md:min-h-0">
-          {/* Gambar Utama Hero */}
-          <div className="absolute inset-0 h-full w-full md:relative md:aspect-video md:max-h-[620px]">
+        <div className="relative mx-auto w-full max-w-[1440px] overflow-hidden">
+          {/* Gambar Utama Hero (Full 16:9 di Mobile & Desktop) */}
+          <div className="relative aspect-video w-full overflow-hidden md:max-h-[620px]">
             <img
               src="/hero.webp"
               alt="KJWJA Koperasi Indonesia"
               className="hero-bg-media h-full w-full object-cover object-center"
             />
-            {/* Gradasi halus untuk keterbacaan teks di mobile & pojok kiri bawah desktop */}
+            {/* Gradasi halus hanya di desktop agar teks pojok kiri bawah terbaca tanpa menutupi gambar di mobile */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04202E] via-[#04202E]/75 to-[#04202E]/15 md:bg-gradient-to-tr md:from-[#04202E]/90 md:via-[#04202E]/35 md:to-transparent"
+              className="pointer-events-none hidden md:absolute md:inset-0 md:block md:bg-gradient-to-tr md:from-[#04202E]/90 md:via-[#04202E]/35 md:to-transparent"
             />
           </div>
 
-          {/* Konten Pojok Kiri */}
-          <div className="relative z-10 flex min-h-[410px] items-end px-4 pb-7 pt-24 sm:min-h-[450px] sm:px-6 md:absolute md:inset-0 md:min-h-0 md:px-10 md:pb-12 md:pt-0 lg:px-12 lg:pb-16">
+          {/* Konten Teks & Tombol: di bawah gambar pada Mobile (< md), di pojok kiri bawah gambar pada Desktop (md+) */}
+          <div className="relative z-10 bg-[#04202E] px-4 pb-6 pt-4 sm:px-6 md:absolute md:inset-0 md:flex md:items-end md:bg-transparent md:px-10 md:pb-12 md:pt-0 lg:px-12 lg:pb-16">
             <div className="w-full max-w-md lg:max-w-lg">
-              <p className="hero-stagger-item text-xs font-semibold text-[#4FB3DA] drop-shadow-xs sm:text-sm md:text-white/95">
+              <p className="hero-stagger-item text-xs font-semibold text-[#4FB3DA] sm:text-sm md:text-white/95 md:drop-shadow-xs">
                 KJWJA Koperasi Indonesia
               </p>
-              <h1 className="hero-stagger-item mt-2 text-lg font-bold leading-snug tracking-tight text-white drop-shadow-xs sm:text-xl lg:text-[22px]">
+              <h1 className="hero-stagger-item mt-1.5 text-base font-bold leading-snug tracking-tight text-white sm:text-lg md:mt-2 md:text-xl md:drop-shadow-xs lg:text-[22px]">
                 Koperasi yang berbasis di wilayah Yogyakarta dengan fokus pada wisata religi dan ziarah, disertai perdagangan bersama dan program ekonomi masyarakat.
               </h1>
-              <div className="hero-stagger-item mt-5">
+              <div className="hero-stagger-item mt-4 md:mt-5">
                 <button
                   type="button"
                   onClick={() => onNavigate("biro-jasa")}
-                  className="interactive-btn inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-xs font-bold text-[#04202E] shadow-sm hover:bg-[#E1F2FA] sm:rounded-lg sm:py-2.5 sm:text-sm"
+                  className="interactive-btn inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-[#04202E] shadow-sm hover:bg-[#E1F2FA] sm:rounded-lg sm:text-sm"
                 >
                   Jelajahi Layanan KJWJA
                   <ChevronRight className="h-4 w-4" />
