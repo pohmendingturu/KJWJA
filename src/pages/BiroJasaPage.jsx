@@ -233,7 +233,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
           </div>
         </AnimatedContent>
 
-        {/* Daftar Kartu Jasa */}
+        {/* Daftar Kartu Jasa (Asimetris / Masonry sesuai ukuran asli foto) */}
         {filteredServices.length === 0 ? (
           <AnimatedContent trigger="mount" distance={24} duration={0.5}>
             <div className="mt-10 rounded-2xl border border-neutral-200 p-10 text-center">
@@ -261,7 +261,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
             stagger={0.08}
             distance={36}
             duration={0.68}
-            className="mt-6 grid gap-5 sm:mt-8 sm:gap-6 md:grid-cols-2"
+            className="mt-6 columns-1 gap-5 space-y-5 sm:mt-8 sm:gap-6 sm:space-y-6 md:columns-2"
           >
             {filteredServices.map((service) => {
               const CategoryIcon =
@@ -274,14 +274,14 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
               return (
                 <article
                   key={service.id}
-                  className="interactive-card flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs hover:border-[#1786B4] hover:shadow-md"
+                  className="interactive-card break-inside-avoid overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs hover:border-[#1786B4] hover:shadow-md"
                 >
                   <div>
-                    {/* Visual Layanan */}
+                    {/* Visual Layanan (Rasio Asli Foto) */}
                     <button
                       type="button"
                       onClick={() => onSelectService?.(service)}
-                      className="group relative flex h-48 w-full flex-col items-center justify-center overflow-hidden border-b border-neutral-200 bg-[#F8FAFC] text-center sm:h-52"
+                      className="group relative block w-full overflow-hidden border-b border-neutral-200 bg-[#F8FAFC] text-center"
                     >
                       {service.image ? (
                         <img
@@ -289,10 +289,10 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
                           alt={service.title}
                           loading="lazy"
                           draggable={false}
-                          className="h-full w-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
+                          className="block h-auto w-full transition-transform duration-200 group-hover:scale-[1.02]"
                         />
                       ) : (
-                        <div className="flex flex-col items-center px-4">
+                        <div className="flex aspect-video w-full flex-col items-center justify-center px-4 py-8">
                           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E1F2FA] text-[#1786B4]">
                             <CategoryIcon className="h-5 w-5" />
                           </div>

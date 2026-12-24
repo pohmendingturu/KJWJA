@@ -48,6 +48,35 @@ export async function uploadKjwjaImage(file, folder = "general") {
 }
 
 /**
+ * Membantu menormalisasi angka rupiah dari field numerik maupun teks price_label lama.
+ */
+function parsePriceNumber(value) {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  const digits = String(value || "").replace(/[^\d]/g, "");
+  if (!digits) return 0;
+  const parsed = Number.parseInt(digits, 10);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+/**
+ * Menormalisasi array bulk_tiers agar selalu terurut dari minQty terkecil ke terbesar.
+ */
+function normalizeBulkTiers(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((tier) => ({
+      minQty: Math.max(1, Number.parseInt(tier?.minQty, 10) || 0),
+      type:
+        tier?.type === "percent" || tier?.type === "nominal" || tier?.type === "fixed"
+          ? tier.type
+          : "fixed",
+      value: Math.max(0, Number(tier?.value) || 0),
+    }))
+    .filter((tier) => tier.minQty > 0 && tier.value > 0)
+    .sort((a, b) => a.minQty - b.minQty);
+}
+
+/**
  * Membaca daftar Produk Koperasi dari Supabase.
  * Jika tabel kosong atau offline, otomatis memakai fallback KOPERASI_PRODUCTS.
  */
@@ -60,18 +89,51 @@ export async function fetchProducts() {
 
   if (error || !data || data.length === 0) return KOPERASI_PRODUCTS;
 
-  return data.map((row) => ({
-    id: row.id,
-    name: row.name,
-    category: row.category,
-    priceLabel: row.price_label,
-    stockStatus: row.stock_status,
-    summary: row.summary || "",
-    shortDesc: row.short_desc || "",
-    image: row.image || "",
-    isHealthProduct: Boolean(row.is_health_product),
-    complianceNote: row.compliance_note || "",
-  }));
+  return data.map((row) => {
+    const rawImages = Array.isArray(row.images)
+      ? row.images.filter(Boolean)
+      : [];
+    const mergedImages =
+      rawImages.length > 0 ? rawImages : row.image ? [row.image] : [];
+    const primaryImage = mergedImages[0] || row.image || "";
+
+    const fallbackPrice = parsePriceNumber(row.price_label);
+    const originalPrice =
+      row.original_price != null && Number(row.original_price) > 0
+        ? Number(row.original_price)
+        : fallbackPrice;
+    const discountPrice =
+      row.discount_price != null && Number(row.discount_price) > 0
+        ? Number(row.discount_price)
+        : null;
+    const discountPercent =
+      row.discount_percent != null && Number(row.discount_percent) > 0
+        ? Number(row.discount_percent)
+        : originalPrice > 0 && discountPrice && discountPrice < originalPrice
+        ? Math.round(((originalPrice - discountPrice) / originalPrice) * 100)
+        : null;
+
+    const isSoldOut = Boolean(row.is_sold_out);
+
+    return {
+      id: row.id,
+      name: row.name,
+      category: row.category,
+      priceLabel: row.price_label,
+      originalPrice,
+      discountPrice,
+      discountPercent,
+      bulkTiers: normalizeBulkTiers(row.bulk_tiers),
+      isSoldOut,
+      stockStatus: isSoldOut ? "Habis Terjual" : row.stock_status,
+      summary: row.summary || "",
+      shortDesc: row.short_desc || "",
+      image: primaryImage,
+      images: mergedImages.slice(0, 11),
+      isHealthProduct: Boolean(row.is_health_product),
+      complianceNote: row.compliance_note || "",
+    };
+  });
 }
 
 /**

@@ -454,7 +454,7 @@ export default function DashboardPage({
                 products.length
               )
             }
-            className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="-mx-4 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto scroll-smooth px-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {products.map((product) => {
               const productWaUrl = buildWhatsAppUrl(
@@ -471,7 +471,7 @@ export default function DashboardPage({
                     <button
                       type="button"
                       onClick={() => onSelectProduct(product)}
-                      className="group relative flex h-44 w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-[#F8FAFC] text-center"
+                      className="group relative block w-full overflow-hidden rounded-xl border border-neutral-200 bg-[#F8FAFC] text-center"
                     >
                       {product.image ? (
                         <img
@@ -479,15 +479,15 @@ export default function DashboardPage({
                           alt={product.name}
                           loading="lazy"
                           draggable={false}
-                          className="h-full w-full object-cover object-center"
+                          className="block h-auto w-full"
                         />
                       ) : (
-                        <>
+                        <div className="flex aspect-square w-full flex-col items-center justify-center p-6">
                           <Package className="h-8 w-8 text-[#1786B4]" />
                           <span className="mt-1.5 text-xs font-medium text-[#2A0800]/65">
                             [Foto Produk]
                           </span>
-                        </>
+                        </div>
                       )}
                     </button>
 
@@ -582,7 +582,7 @@ export default function DashboardPage({
           )}
         </div>
 
-        {/* DESKTOP GRID 3 KOLOM */}
+        {/* DESKTOP GRID 3 KOLOM (Asimetris mengikuti rasio asli foto) */}
         <div className="mt-7 hidden sm:flex sm:items-center sm:gap-3">
           {hasCarousel && (
             <button
@@ -602,7 +602,7 @@ export default function DashboardPage({
               stagger={0.08}
               distance={28}
               duration={0.55}
-              className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+              className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3"
             >
               {visibleProducts.map((product) => {
                 const productWaUrl = buildWhatsAppUrl(
@@ -619,7 +619,7 @@ export default function DashboardPage({
                       <button
                         type="button"
                         onClick={() => onSelectProduct(product)}
-                        className="group relative flex h-44 w-full flex-col items-center justify-center overflow-hidden rounded-lg border border-neutral-200 bg-[#F8FAFC] text-center transition-colors duration-150 hover:border-[#1786B4]"
+                        className="group relative block w-full overflow-hidden rounded-lg border border-neutral-200 bg-[#F8FAFC] text-center transition-colors duration-150 hover:border-[#1786B4]"
                       >
                         {product.image ? (
                           <img
@@ -627,15 +627,15 @@ export default function DashboardPage({
                             alt={product.name}
                             loading="lazy"
                             draggable={false}
-                            className="h-full w-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
+                            className="block h-auto w-full transition-transform duration-200 group-hover:scale-[1.02]"
                           />
                         ) : (
-                          <>
+                          <div className="flex aspect-square w-full flex-col items-center justify-center p-6">
                             <Package className="h-8 w-8 text-[#1786B4]" />
                             <span className="mt-1.5 text-xs font-medium text-[#2A0800]/65">
                               [Foto Produk]
                             </span>
-                          </>
+                          </div>
                         )}
                       </button>
 

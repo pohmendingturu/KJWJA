@@ -171,7 +171,7 @@ export default function KatalogProdukPage({
           </div>
         </AnimatedContent>
 
-        {/* Grid Katalog Produk */}
+        {/* Grid Katalog Produk (Asimetris / Masonry sesuai ukuran asli foto) */}
         {filteredProducts.length === 0 ? (
           <AnimatedContent trigger="mount" distance={24} duration={0.5}>
             <div className="mt-10 rounded-2xl border border-neutral-200 p-10 text-center">
@@ -199,7 +199,7 @@ export default function KatalogProdukPage({
             stagger={0.08}
             distance={42}
             duration={0.7}
-            className="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4"
+            className="mt-6 columns-1 gap-5 space-y-5 sm:mt-8 sm:columns-2 sm:gap-6 sm:space-y-6 lg:columns-3"
           >
             {filteredProducts.map((product) => {
               const orderWaUrl = buildWhatsAppUrl(
@@ -210,28 +210,28 @@ export default function KatalogProdukPage({
               return (
                 <article
                   key={product.id}
-                  className="interactive-card flex h-full flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs hover:border-[#1786B4]/60 hover:shadow-md sm:p-5"
+                  className="interactive-card break-inside-avoid rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs hover:border-[#1786B4]/60 hover:shadow-md sm:p-5"
                 >
                   <div>
                     <button
                       type="button"
                       onClick={() => onSelectProduct?.(product)}
-                      className="group relative flex h-44 w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-[#F8FAFC] text-center transition-colors duration-150 hover:border-[#1786B4]"
+                      className="group relative block w-full overflow-hidden rounded-xl border border-neutral-200 bg-[#F8FAFC] text-center transition-colors duration-150 hover:border-[#1786B4]"
                     >
                       {product.image ? (
                         <img
                           src={product.image}
                           alt={product.name}
                           loading="lazy"
-                          className="h-full w-full object-cover object-center transition-transform duration-200 group-hover:scale-105"
+                          className="block h-auto w-full transition-transform duration-200 group-hover:scale-[1.02]"
                         />
                       ) : (
-                        <>
+                        <div className="flex aspect-square w-full flex-col items-center justify-center p-6">
                           <ShoppingBag className="h-8 w-8 text-[#1786B4]" />
                           <span className="mt-2 text-xs font-medium text-[#2A0800]/65">
                             [Placeholder Foto Produk]
                           </span>
-                        </>
+                        </div>
                       )}
                     </button>
 

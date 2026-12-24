@@ -219,7 +219,7 @@ export default function AgendaPage({
           </div>
         </AnimatedContent>
 
-        {/* Daftar Publikasi Berita & Kegiatan */}
+        {/* Daftar Publikasi Berita & Kegiatan (Asimetris / Masonry sesuai ukuran asli foto) */}
         {filteredPublications.length === 0 ? (
           <AnimatedContent trigger="mount" distance={24} duration={0.5}>
             <div className="mt-10 rounded-2xl border border-neutral-200 p-10 text-center">
@@ -247,7 +247,7 @@ export default function AgendaPage({
             stagger={0.09}
             distance={40}
             duration={0.7}
-            className="mt-6 grid gap-5 sm:mt-8 sm:gap-6 md:grid-cols-2"
+            className="mt-6 columns-1 gap-5 space-y-5 sm:mt-8 sm:gap-6 sm:space-y-6 md:columns-2"
           >
             {filteredPublications.map((item) => {
               const inquiryWaUrl = buildWhatsAppUrl(
@@ -257,25 +257,27 @@ export default function AgendaPage({
               return (
                 <article
                   key={item.id}
-                  className="interactive-card flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs hover:border-[#1786B4] hover:shadow-md sm:p-6"
+                  className="interactive-card break-inside-avoid rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs hover:border-[#1786B4] hover:shadow-md sm:p-6"
                 >
                   <div>
-                    {/* Foto Dokumentasi Acara */}
+                    {/* Foto Dokumentasi Acara (Rasio Asli Foto) */}
                     <button
                       type="button"
                       aria-label={`Lihat dokumentasi ${item.title}`}
                       onClick={() => setActivePublication(item)}
-                      className="group flex h-48 w-full items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#1786B4] sm:h-52"
+                      className="group block w-full overflow-hidden rounded-xl border border-neutral-200 bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#1786B4]"
                     >
                       {item.photoUrl ? (
                         <img
                           src={item.photoUrl}
                           alt={item.photoAlt || item.title}
                           loading="lazy"
-                          className="h-full w-full object-cover object-center transition-transform duration-200 group-hover:scale-[1.02]"
+                          className="block h-auto w-full transition-transform duration-200 group-hover:scale-[1.02]"
                         />
                       ) : (
-                        <CalendarDays className="h-8 w-8 text-[#1786B4]" />
+                        <div className="flex aspect-video w-full items-center justify-center">
+                          <CalendarDays className="h-8 w-8 text-[#1786B4]" />
+                        </div>
                       )}
                     </button>
 
@@ -410,7 +412,7 @@ export default function AgendaPage({
                 <img
                   src={activePublication.photoUrl}
                   alt={activePublication.photoAlt || activePublication.title}
-                  className="max-h-[360px] w-full object-cover object-center"
+                  className="block h-auto w-full"
                 />
                 {activePublication.photoCaption && (
                   <figcaption className="border-t border-neutral-200/80 px-4 py-2.5 text-xs font-medium text-[#04202E]/70">
