@@ -26,28 +26,7 @@ import ShareItemModal from "../components/ShareItemModal";
 
 const VISIBLE_PRODUCT_COUNT = 3;
 
-const ACTIVITY_GALLERY_ITEMS = [
-  {
-    label: "Unit Biro Jasa SIM",
-    image: "/LayananJasa/layananjasasim.webp",
-    alt: "Dokumentasi Unit Biro Jasa SIM KJWJA",
-  },
-  {
-    label: "Unit STNK & BPKB",
-    image: "/dokumentasi/layananadministrasistnk.webp",
-    alt: "Dokumentasi Unit Layanan STNK dan BPKB KJWJA",
-  },
-  {
-    label: "Produksi Pangan",
-    image: "/dokumentasi/sembako.webp",
-    alt: "Dokumentasi Produksi Pangan dan Sembako KJWJA",
-  },
-  {
-    label: "Produk Kesehatan",
-    image: "/Produk/bpred.webp",
-    alt: "Dokumentasi Produk Kesehatan British Propolis KJWJA",
-  },
-];
+const ACTIVITY_GALLERY_ITEMS = [];
 
 export default function DashboardPage({
   onNavigate,
@@ -165,8 +144,11 @@ export default function DashboardPage({
 
   // Menyusun slide Dokumentasi Layanan & Sorotan Produk dengan gambar penuh & overlay teks transparan
   const highlightCarousels = useMemo(() => {
+    if (GALLERY_HIGHLIGHTS.length < 2) return [];
+
     const serviceGallery = GALLERY_HIGHLIGHTS[0];
     const productGallery = GALLERY_HIGHLIGHTS[1];
+    // ... sisa kode tetap sama
     const simService = VEHICLE_SERVICES.find(
       (srv) => srv.id === "srv-sim" || srv.id === "sim"
     );

@@ -1,0 +1,32 @@
+# Dependensi (sangat besar, cukup install ulang dengan npm install)
+node_modules/
+
+# Hasil build & cache Vite
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# File rahasia / environment variables (WAJIB diblokir)
+.env
+.env.*
+!.env.example
+
+# Log & error
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Pengaturan editor & sistem operasi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# File cadangan / folder sementara
+target/
+*.bak
+*.tmp

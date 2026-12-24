@@ -111,64 +111,7 @@ export const SERVICE_CATEGORIES = [
   "Administrasi Kendaraan",
 ];
 
-export const VEHICLE_SERVICES = [
-  {
-    id: "srv-sim",
-    code: "SIM",
-    category: "Administrasi Kendaraan",
-    title: "Konsultasi & Pengurusan SIM",
-    shortDesc:
-      "Pendampingan informasi persyaratan, jadwal layanan, dan alur administrasi pengurusan Surat Izin Mengemudi.",
-    image: "/LayananJasa/layananjasasim.webp",
-    variants: [
-      "Informasi Persyaratan",
-      "Jadwal Pengurusan",
-      "Konsultasi Administrasi",
-    ],
-    requirementsPlaceholder: [
-      "Kartu Tanda Penduduk (KTP) elektronik yang masih berlaku",
-      "Surat keterangan sehat jasmani dan rohani dari fasilitas kesehatan",
-      "Dokumen pendukung lain sesuai golongan SIM yang diajukan",
-    ],
-    flowPlaceholder: [
-      "1. Konsultasi kebutuhan pengurusan SIM melalui WhatsApp Admin KJWJA.",
-      "2. Pengecekan kelengkapan dokumen persyaratan awal.",
-      "3. Pendampingan jadwal proses administrasi sesuai prosedur resmi.",
-    ],
-    feePlaceholder:
-      "Sesuai ketentuan resmi PNBP & layanan pendampingan",
-    durationPlaceholder: "Mengikuti jadwal operasional layanan",
-  },
-  {
-    id: "srv-stnk",
-    code: "STNK & BPKB",
-    category: "Administrasi Kendaraan",
-    title: "Pengurusan STNK & BPKB (R2 & R4)",
-    shortDesc:
-      "Layanan pengurusan perpanjangan pajak tahunan, pengesahan STNK 5 tahunan, serta administrasi BPKB untuk kendaraan roda dua dan roda empat.",
-    image: "/LayananJasa/dokumentasilayananjasa.webp",
-    variants: [
-      "Perpanjangan STNK R2 & R4",
-      "Administrasi & Pengurusan BPKB",
-      "Pajak Tahunan & 5 Tahunan",
-    ],
-    requirementsPlaceholder: [
-      "KTP asli pemilik sesuai nama pada STNK/BPKB",
-      "STNK asli dan fotokopi",
-      "BPKB asli atau surat keterangan leasing jika masih dalam masa kredit",
-      "Surat kuasa bermeterai apabila dikuasakan melalui KJWJA",
-    ],
-    flowPlaceholder: [
-      "1. Konsultasi awal jenis layanan (STNK/BPKB R2 atau R4) dan pengecekan kelengkapan berkas bersama Admin.",
-      "2. Penyerahan berkas fisik di sekretariat KJWJA Jl. Dongkelan No. 351 dan penerbitan tanda terima.",
-      "3. Proses verifikasi dan pengurusan administrasi oleh tim biro jasa.",
-      "4. Penyerahan kembali dokumen STNK/BPKB yang telah selesai kepada pemohon.",
-    ],
-    feePlaceholder:
-      "Menyesuaikan pajak/PNBP resmi kendaraan + jasa pengurusan",
-    durationPlaceholder: "Dikonfirmasi setelah pengecekan berkas",
-  },
-];
+export const VEHICLE_SERVICES = [];
 
 export const PRODUCT_CATEGORIES = [
   "Semua",
@@ -180,81 +123,9 @@ export const PRODUCT_CATEGORIES = [
   "Ritel & Lainnya",
 ];
 
-export const KOPERASI_PRODUCTS = [
-  {
-    id: "prd-01",
-    name: "British Propolis",
-    category: "Obat & Kesehatan",
-    priceLabel: "Rp 35.000",
-    stockStatus: "Tersedia",
-    unitLabel: "Kemasan Segel",
-    image: "/Produk/bpred.webp",
-    shortDesc:
-      "Suplemen herbal cair dari ekstrak propolis murni tanpa alkohol yang kaya flavonoid untuk membantu memelihara daya tahan tubuh dan stamina harian.",
-    complianceNote:
-      "Suplemen kesehatan berbahan alami. Gunakan sesuai aturan pakai pada kemasan dan konsultasikan ke Admin KJWJA untuk informasi ketersediaan.",
-    isHealthProduct: true,
-  },
-  {
-    id: "prd-02",
-    name: "British Propolis Green",
-    category: "Obat & Kesehatan",
-    priceLabel: "Rp 35.000",
-    stockStatus: "Tersedia",
-    unitLabel: "Kemasan Segel",
-    image: "/Produk/bpgreen.webp",
-    shortDesc:
-      "Varian suplemen herbal propolis bebas alkohol yang diformulasikan lembut untuk membantu menjaga daya tahan tubuh serta mendukung nutrisi harian anak dan keluarga.",
-    complianceNote:
-      "Suplemen kesehatan keluarga berbahan alami. Gunakan sesuai aturan pakai pada kemasan.",
-    isHealthProduct: true,
-  },
-  {
-    id: "prd-03",
-    name: "Punggur Coffee",
-    category: "Minuman",
-    priceLabel: "Rp 60.000",
-    stockStatus: "Tersedia",
-    unitLabel: "Kemasan 78 gr (6 Single Origins)",
-    image: "/Produk/punggur.webp",
-    shortDesc:
-      "Kopi pilihan kemasan 78 gram dengan cita rasa khas nusantara dari 6 single origins (Toraja, Aceh, Bali, Bukit Punggur Sumatera Selatan, dan NTT) untuk sajian kopi harian.",
-    complianceNote:
-      "Tersedia untuk pemesanan satuan maupun paket. Hubungi Admin KJWJA untuk konfirmasi stok terbaru.",
-    isHealthProduct: false,
-  },
-  {
-    id: "prd-04",
-    name: "Sofa",
-    category: "Produk Lainnya",
-    priceLabel: "Rp 120.000",
-    stockStatus: "Tersedia",
-    unitLabel: "Unit / Pesanan",
-    image: "/Produk/sofa.webp",
-    shortDesc:
-      "Produk sofa pilihan untuk melengkapi kenyamanan ruang tamu maupun ruang santai dengan desain rapi dan fungsional.",
-    complianceNote:
-      "Spesifikasi ukuran, pilihan warna, dan pengiriman dapat dikonfirmasi langsung melalui Admin KJWJA.",
-    isHealthProduct: false,
-  },
-];
+export const KOPERASI_PRODUCTS = [];
 
-export const GALLERY_HIGHLIGHTS = [
-  {
-    id: "gal-1",
-    title: "Layanan Biro Jasa SIM, STNK & BPKB",
-    caption:
-      "Pendampingan administrasi Konsultasi & Pengurusan SIM serta Pengurusan STNK & BPKB (R2 & R4) di sekretariat Dongkelan.",
-    tag: "Dokumentasi Layanan",
-  },
-  {
-    id: "gal-2",
-    title: "Distribusi Sembako & Unit Usaha Produk KJWJA",
-    caption:
-      "Penyaluran paket sembako rutin bulanan anggota, produk herbal kesehatan, kopi nusantara, serta layanan ritel koperasi.",
-    tag: "Sorotan Produk",
-  },
-];
+export const GALLERY_HIGHLIGHTS = [];
 
 export const QUICK_ACCESS_LINKS = [
   {
@@ -321,41 +192,6 @@ export const ANNOUNCEMENTS = [
   },
 ];
 
-export const AGENDA_ITEMS = [
-  {
-    id: "pub-01",
-    dateLabel: "Jumat, 8 November 2024",
-    category: "Kelembagaan Koperasi",
-    location: "Sekretariat KJWJA DIY, Jl. Dongkelan No. 351, Sewon, Bantul",
-    photoUrl: "/dokumentasi/fotoberita1.webp",
-    photoAlt: "Dokumentasi Pertemuan KJWJA DIY pada Jumat, 8 November 2024",
-    photoCaption: "Pertemuan KJWJA DIY, Jumat 8 November 2024",
-    title:
-      "Pertemuan KJWJA DIY, Jumat 8 November 2024: KJWJA DIY Menyewakan Angkringan, Labelisasi/Stikerisasi Produk UMKM DIY dengan KJWJA DIY dan Jasa STNK dan BPKB",
-    summary:
-      "Dokumentasi pertemuan KJWJA DIY pada Jumat, 8 November 2024 mengenai layanan penyewaan angkringan, program labelisasi/stikerisasi produk UMKM DIY bersama KJWJA DIY, serta layanan Jasa STNK dan BPKB.",
-    content: [
-      "Koperasi Jasa Wisata Jogja Amanah (KJWJA) DIY menggelar pertemuan koordinasi pada Jumat, 8 November 2024 guna membahas penguatan unit usaha dan layanan produktif bagi anggota maupun pelaku usaha di Daerah Istimewa Yogyakarta.",
-      "Dalam pertemuan tersebut dibahas tiga program utama KJWJA DIY, yakni layanan penyewaan angkringan untuk membuka peluang usaha kuliner mandiri serta program labelisasi dan stikerisasi produk UMKM DIY bersama KJWJA DIY agar kemasan produk pelaku usaha tampil lebih tertib dan siap dipasarkan.",
-      "Selain dukungan bagi pelaku UMKM, KJWJA DIY juga menegaskan kesiapan layanan biro Jasa STNK dan BPKB untuk membantu masyarakat dan anggota mengurus administrasi surat kendaraan bermotor secara mudah dan terpercaya.",
-    ],
-  },
-];
+export const AGENDA_ITEMS = [];
 
-export const NEWS_ARTICLES = [
-  {
-    id: "nws-01",
-    date: "Jumat, 8 November 2024",
-    category: "Kelembagaan Koperasi",
-    photoUrl: "/dokumentasi/fotoberita1.webp",
-    title:
-      "Pertemuan KJWJA DIY, Jumat 8 November 2024: KJWJA DIY Menyewakan Angkringan, Labelisasi/Stikerisasi Produk UMKM DIY dengan KJWJA DIY dan Jasa STNK dan BPKB",
-    summary:
-      "Dokumentasi pertemuan KJWJA DIY pada Jumat, 8 November 2024 mengenai layanan penyewaan angkringan, program labelisasi/stikerisasi produk UMKM DIY bersama KJWJA DIY, serta layanan Jasa STNK dan BPKB.",
-    content: [
-      "Koperasi Jasa Wisata Jogja Amanah (KJWJA) DIY menggelar pertemuan koordinasi pada Jumat, 8 November 2024 guna membahas penguatan unit usaha dan layanan produktif bagi anggota maupun pelaku usaha di Daerah Istimewa Yogyakarta.",
-      "Dalam pertemuan tersebut dibahas tiga program utama KJWJA DIY, yakni layanan penyewaan angkringan untuk membuka peluang usaha kuliner mandiri serta program labelisasi dan stikerisasi produk UMKM DIY bersama KJWJA DIY agar kemasan produk pelaku usaha tampil lebih tertib dan siap dipasarkan.",
-      "Selain dukungan bagi pelaku UMKM, KJWJA DIY juga menegaskan kesiapan layanan biro Jasa STNK dan BPKB untuk membantu masyarakat dan anggota mengurus administrasi surat kendaraan bermotor secara mudah dan terpercaya.",
-    ],
-  },
-];
+export const NEWS_ARTICLES = [];

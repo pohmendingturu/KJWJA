@@ -10,6 +10,7 @@ import BiroJasaPage from "./pages/BiroJasaPage";
 import KatalogProdukPage from "./pages/KatalogProdukPage";
 import AgendaPage from "./pages/AgendaPage";
 import ProfilPage from "./pages/ProfilPage";
+import AdminLoginPage from "./pages/AdminLoginPage";
 import {
   AGENDA_ITEMS,
   KOPERASI_PRODUCTS,
@@ -17,10 +18,25 @@ import {
 } from "./data/kjwjaData";
 import { parseSharedTargetFromLocation } from "./utils/shareLink";
 
+function isAdminRoute() {
+  if (typeof window === "undefined") return false;
+  const cleanPath = window.location.pathname.replace(/\/+$/, "");
+  return cleanPath === "/kj-admin-kj";
+}
+
 function resolveInitialRouteState() {
   if (typeof window === "undefined") {
     return {
       page: "dashboard",
+      service: null,
+      product: null,
+      publicationId: null,
+    };
+  }
+
+  if (isAdminRoute()) {
+    return {
+      page: "admin-login",
       service: null,
       product: null,
       publicationId: null,
@@ -104,7 +120,7 @@ export default function App() {
 
   const clearShareUrlIfNeeded = () => {
     if (typeof window === "undefined") return;
-    if (parseSharedTargetFromLocation(window.location)) {
+    if (parseSharedTargetFromLocation(window.location) || isAdminRoute()) {
       window.history.replaceState(null, "", "/");
     }
   };
@@ -129,6 +145,12 @@ export default function App() {
     clearShareUrlIfNeeded();
     setSelectedPublicationId(null);
   };
+
+  if (activePage === "admin-login") {
+    return (
+      <AdminLoginPage onBackToPublic={() => handleNavigate("dashboard")} />
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#04202E]">
