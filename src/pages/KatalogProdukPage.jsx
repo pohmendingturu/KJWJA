@@ -13,6 +13,7 @@ import {
   PRODUCT_CATEGORIES,
   buildWhatsAppUrl,
 } from "../data/kjwjaData";
+import { fetchProducts } from "../lib/kjwjaApi";
 import AnimatedContent from "../components/AnimatedContent";
 import ShareItemModal from "../components/ShareItemModal";
 
@@ -21,9 +22,25 @@ export default function KatalogProdukPage({
   initialSearch = "",
   onShareItem,
 }) {
+  const [products, setProducts] = useState(KOPERASI_PRODUCTS);
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState("Semua");
   const [localShareItem, setLocalShareItem] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    fetchProducts()
+      .then((data) => {
+        if (isMounted) {
+          setProducts(data || []);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     setSearchTerm(initialSearch);
@@ -47,7 +64,7 @@ export default function KatalogProdukPage({
   };
 
   const filteredProducts = useMemo(() => {
-    return KOPERASI_PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       const matchCategory =
         selectedCategory === "Semua" || product.category === selectedCategory;
       const needle = searchTerm.trim().toLowerCase();
@@ -58,7 +75,7 @@ export default function KatalogProdukPage({
         product.shortDesc.toLowerCase().includes(needle);
       return matchCategory && matchQuery;
     });
-  }, [searchTerm, selectedCategory]);
+  }, [products, searchTerm, selectedCategory]);
 
   return (
     <main className="bg-white text-[#04202E]">

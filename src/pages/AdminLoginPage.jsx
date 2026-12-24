@@ -1,16 +1,69 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import Dither from "../components/Dither";
 import ShinyText from "../components/ShinyText";
+import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import AdminDashboardPage from "./AdminDashboardPage";
+
+function translateAuthError(message) {
+  const lower = (message || "").toLowerCase();
+  if (lower.includes("invalid login credentials")) {
+    return "Email atau kata sandi admin tidak sesuai.";
+  }
+  if (lower.includes("email not confirmed")) {
+    return "Akun email admin belum dikonfirmasi di dashboard Supabase.";
+  }
+  if (lower.includes("too many requests")) {
+    return "Terlalu banyak percobaan login. Tunggu sebentar lalu coba lagi.";
+  }
+  if (lower.includes("invalid api key")) {
+    return "Kunci VITE_SUPABASE_ANON_KEY di file .env.local tidak valid.";
+  }
+  if (lower.includes("failed to fetch")) {
+    return "Gagal terhubung ke server Supabase. Periksa VITE_SUPABASE_URL dan koneksi internet.";
+  }
+  return message || "Gagal masuk. Periksa kembali email dan kata sandi.";
+}
 
 export default function AdminLoginPage({ onBackToPublic }) {
+  const [session, setSession] = useState(null);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleSubmit = (event) => {
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) {
+      return undefined;
+    }
+
+    let isMounted = true;
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (isMounted) {
+          setSession(data?.session || null);
+        }
+      })
+      .catch(() => {});
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (_event, nextSession) => {
+        if (isMounted) {
+          setSession(nextSession || null);
+        }
+      }
+    );
+
+    return () => {
+      isMounted = false;
+      authListener?.subscription?.unsubscribe();
+    };
+  }, []);
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setErrorMessage("");
 
@@ -20,17 +73,51 @@ export default function AdminLoginPage({ onBackToPublic }) {
       return;
     }
 
+    if (!isSupabaseConfigured || !supabase) {
+      setErrorMessage(
+        "Konfigurasi Supabase belum terpasang di file .env.local."
+      );
+      return;
+    }
+
     setIsSubmitting(true);
 
-    // Sengaja tidak menyimpan atau memeriksa password di sisi frontend.
-    // Sambungkan ke endpoint backend POST /api/admin/login saat backend siap.
-    window.setTimeout(() => {
-      setIsSubmitting(false);
-      setErrorMessage(
-        "Antarmuka login sudah siap, tetapi autentikasi backend belum terhubung."
-      );
-    }, 450);
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: trimmedId,
+      password,
+    });
+
+    setIsSubmitting(false);
+
+    if (error) {
+      setErrorMessage(translateAuthError(error.message));
+      return;
+    }
+
+    setSession(data.session);
+    setPassword("");
   };
+
+  const handleLogout = async () => {
+    if (!supabase) return;
+    setIsSubmitting(true);
+    await supabase.auth.signOut();
+    setSession(null);
+    setIdentifier("");
+    setPassword("");
+    setErrorMessage("");
+    setIsSubmitting(false);
+  };
+
+  if (session) {
+    return (
+      <AdminDashboardPage
+        session={session}
+        onLogout={handleLogout}
+        onBackToPublic={onBackToPublic}
+      />
+    );
+  }
 
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white px-4 py-10 text-[#04202E]">

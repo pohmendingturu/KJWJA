@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import gsap from "gsap";
 import { AGENDA_ITEMS, buildWhatsAppUrl } from "../data/kjwjaData";
+import { fetchAgendaItems } from "../lib/kjwjaApi";
 import AnimatedContent from "../components/AnimatedContent";
 import ShareItemModal from "../components/ShareItemModal";
 
@@ -25,6 +26,7 @@ export default function AgendaPage({
   onClearInitialPublication,
   onShareItem,
 }) {
+  const [agendaItems, setAgendaItems] = useState(AGENDA_ITEMS);
   const [selectedCategory, setSelectedCategory] = useState("Semua");
   const [query, setQuery] = useState("");
   const [activePublication, setActivePublication] = useState(() => {
@@ -37,13 +39,28 @@ export default function AgendaPage({
   const modalSheetRef = useRef(null);
 
   useEffect(() => {
+    let isMounted = true;
+    fetchAgendaItems()
+      .then((data) => {
+        if (isMounted) {
+          setAgendaItems(data || []);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (!initialPublicationId) return;
     const found =
-      AGENDA_ITEMS.find((item) => item.id === initialPublicationId) || null;
+      agendaItems.find((item) => item.id === initialPublicationId) || null;
     if (found) {
       setActivePublication(found);
     }
-  }, [initialPublicationId]);
+  }, [initialPublicationId, agendaItems]);
 
   const handleClosePublication = () => {
     setActivePublication(null);
@@ -70,17 +87,17 @@ export default function AgendaPage({
 
   const filteredPublications = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return AGENDA_ITEMS.filter((item) => {
+    return agendaItems.filter((item) => {
       const matchCategory =
         selectedCategory === "Semua" || item.category === selectedCategory;
       const matchQuery =
         !needle ||
         item.title.toLowerCase().includes(needle) ||
         item.summary.toLowerCase().includes(needle) ||
-        item.location.toLowerCase().includes(needle);
+        (item.location || "").toLowerCase().includes(needle);
       return matchCategory && matchQuery;
     });
-  }, [selectedCategory, query]);
+  }, [agendaItems, selectedCategory, query]);
 
   useEffect(() => {
     if (!activePublication) return undefined;
@@ -248,14 +265,18 @@ export default function AgendaPage({
                       type="button"
                       aria-label={`Lihat dokumentasi ${item.title}`}
                       onClick={() => setActivePublication(item)}
-                      className="group block h-48 w-full overflow-hidden rounded-xl border border-neutral-200 bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#1786B4] sm:h-52"
+                      className="group flex h-48 w-full items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#1786B4] sm:h-52"
                     >
-                      <img
-                        src={item.photoUrl}
-                        alt={item.photoAlt || item.title}
-                        loading="lazy"
-                        className="h-full w-full object-cover object-center transition-transform duration-200 group-hover:scale-[1.02]"
-                      />
+                      {item.photoUrl ? (
+                        <img
+                          src={item.photoUrl}
+                          alt={item.photoAlt || item.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover object-center transition-transform duration-200 group-hover:scale-[1.02]"
+                        />
+                      ) : (
+                        <CalendarDays className="h-8 w-8 text-[#1786B4]" />
+                      )}
                     </button>
 
                     {/* Metadata Kategori & Tanggal */}
@@ -277,10 +298,12 @@ export default function AgendaPage({
                       {item.summary}
                     </p>
 
-                    <div className="mt-3.5 flex items-start gap-1.5 text-xs text-[#2A0800]/75">
-                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1786B4]" />
-                      <span>{item.location}</span>
-                    </div>
+                    {item.location && (
+                      <div className="mt-3.5 flex items-start gap-1.5 text-xs text-[#2A0800]/75">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1786B4]" />
+                        <span>{item.location}</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Aksi Kartu */}
@@ -323,7 +346,7 @@ export default function AgendaPage({
         )}
       </section>
 
-      {/* Modal Dokumentasi Lengkap (Bottom-Sheet di Mobile + Dialog Terpusat di Desktop) */}
+      {/* Modal Dokumentasi Lengkap */}
       {activePublication && (
         <div
           role="dialog"
@@ -337,7 +360,6 @@ export default function AgendaPage({
             className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl sm:rounded-2xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Indikator Geser Bottom-Sheet Khusus Mobile */}
             <div
               aria-hidden="true"
               className="mx-auto mb-3.5 h-1.5 w-12 rounded-full bg-neutral-300 sm:hidden"
@@ -365,10 +387,12 @@ export default function AgendaPage({
                   >
                     {activePublication.title}
                   </h2>
-                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-[#2A0800]/75">
-                    <MapPin className="h-3.5 w-3.5 shrink-0 text-[#1786B4]" />
-                    {activePublication.location}
-                  </p>
+                  {activePublication.location && (
+                    <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-[#2A0800]/75">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[#1786B4]" />
+                      {activePublication.location}
+                    </p>
+                  )}
                 </div>
               </div>
               <button
@@ -381,23 +405,27 @@ export default function AgendaPage({
               </button>
             </div>
 
-            <figure className="mt-5 overflow-hidden rounded-xl border border-neutral-200 bg-[#F8FAFC]">
-              <img
-                src={activePublication.photoUrl}
-                alt={activePublication.photoAlt || activePublication.title}
-                className="max-h-[360px] w-full object-cover object-center"
-              />
-              {activePublication.photoCaption && (
-                <figcaption className="border-t border-neutral-200/80 px-4 py-2.5 text-xs font-medium text-[#04202E]/70">
-                  {activePublication.photoCaption}
-                </figcaption>
-              )}
-            </figure>
+            {activePublication.photoUrl && (
+              <figure className="mt-5 overflow-hidden rounded-xl border border-neutral-200 bg-[#F8FAFC]">
+                <img
+                  src={activePublication.photoUrl}
+                  alt={activePublication.photoAlt || activePublication.title}
+                  className="max-h-[360px] w-full object-cover object-center"
+                />
+                {activePublication.photoCaption && (
+                  <figcaption className="border-t border-neutral-200/80 px-4 py-2.5 text-xs font-medium text-[#04202E]/70">
+                    {activePublication.photoCaption}
+                  </figcaption>
+                )}
+              </figure>
+            )}
 
             <div className="mt-5 space-y-4 text-sm leading-relaxed text-[#2A0800]/85">
-              {activePublication.content.map((paragraph, index) => (
-                <p key={`${activePublication.id}-p-${index}`}>{paragraph}</p>
-              ))}
+              {(activePublication.content || [activePublication.summary]).map(
+                (paragraph, index) => (
+                  <p key={`${activePublication.id}-p-${index}`}>{paragraph}</p>
+                )
+              )}
             </div>
 
             <div className="mt-7 flex flex-col justify-end gap-2.5 border-t border-neutral-200 pt-5 sm:flex-row">

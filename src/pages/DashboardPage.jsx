@@ -15,18 +15,55 @@ import gsap from "gsap";
 import {
   VEHICLE_SERVICES,
   KOPERASI_PRODUCTS,
-  GALLERY_HIGHLIGHTS,
   QUICK_ACCESS_LINKS,
   ANNOUNCEMENTS,
   buildWhatsAppUrl,
 } from "../data/kjwjaData";
+import {
+  fetchAnnouncements,
+  fetchGalleryItems,
+  fetchProducts,
+  fetchServices,
+} from "../lib/kjwjaApi";
 import Carousel from "../components/Carousel";
 import AnimatedContent from "../components/AnimatedContent";
 import ShareItemModal from "../components/ShareItemModal";
 
 const VISIBLE_PRODUCT_COUNT = 3;
 
-const ACTIVITY_GALLERY_ITEMS = [];
+const DEFAULT_ACTIVITY_FEATURED = {
+  id: "default-activity-main",
+  title: "Kegiatan Pelayanan & Produksi KJWJA DIY",
+  caption: "Dokumentasi Utama",
+  image: "/dokumentasi/fotoberita1.webp",
+};
+
+const DEFAULT_ACTIVITY_ITEMS = [
+  {
+    id: "default-act-1",
+    title: "Unit Biro Jasa SIM",
+    caption: "Dokumentasi Unit Biro Jasa SIM KJWJA",
+    image: "/LayananJasa/layananjasasim.webp",
+  },
+  {
+    id: "default-act-2",
+    title: "Unit STNK & BPKB",
+    caption: "Dokumentasi Unit Layanan STNK dan BPKB KJWJA",
+    image: "/dokumentasi/layananadministrasistnk.webp",
+  },
+  {
+    id: "default-act-3",
+    title: "Produksi Pangan",
+    caption: "Dokumentasi Produksi Pangan dan Sembako KJWJA",
+    image: "/dokumentasi/sembako.webp",
+  },
+  {
+    id: "default-act-4",
+    title: "Produk Kesehatan",
+    caption: "Dokumentasi Produk Kesehatan British Propolis KJWJA",
+    image: "/Produk/bpred.webp",
+  },
+];
 
 export default function DashboardPage({
   onNavigate,
@@ -34,6 +71,11 @@ export default function DashboardPage({
   onSelectProduct,
   onShareItem,
 }) {
+  const [products, setProducts] = useState(KOPERASI_PRODUCTS);
+  const [services, setServices] = useState(VEHICLE_SERVICES);
+  const [announcements, setAnnouncements] = useState(ANNOUNCEMENTS);
+  const [galleryItems, setGalleryItems] = useState([]);
+
   const [productPageIndex, setProductPageIndex] = useState(0);
   const [localShareItem, setLocalShareItem] = useState(null);
   const [activeMobileProductIdx, setActiveMobileProductIdx] = useState(0);
@@ -42,6 +84,28 @@ export default function DashboardPage({
   const heroScopeRef = useRef(null);
   const productSwipeRef = useRef(null);
   const serviceSwipeRef = useRef(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    Promise.all([
+      fetchProducts(),
+      fetchServices(),
+      fetchAnnouncements(),
+      fetchGalleryItems(),
+    ])
+      .then(([prodData, srvData, annData, galData]) => {
+        if (!isMounted) return;
+        setProducts(prodData || []);
+        setServices(srvData || []);
+        setAnnouncements(annData || []);
+        setGalleryItems(galData || []);
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     const scope = heroScopeRef.current;
@@ -110,13 +174,13 @@ export default function DashboardPage({
 
   const totalProductPages = Math.max(
     1,
-    Math.ceil(KOPERASI_PRODUCTS.length / VISIBLE_PRODUCT_COUNT)
+    Math.ceil(products.length / VISIBLE_PRODUCT_COUNT)
   );
   const maxProductPageIndex = totalProductPages - 1;
   const safeProductPageIndex = Math.min(productPageIndex, maxProductPageIndex);
 
   const pageStartIndex = safeProductPageIndex * VISIBLE_PRODUCT_COUNT;
-  const visibleProducts = KOPERASI_PRODUCTS.slice(
+  const visibleProducts = products.slice(
     pageStartIndex,
     pageStartIndex + VISIBLE_PRODUCT_COUNT
   );
@@ -130,84 +194,124 @@ export default function DashboardPage({
   };
 
   const hasCarousel = totalProductPages > 1;
-  const rangeStart = KOPERASI_PRODUCTS.length === 0 ? 0 : pageStartIndex + 1;
+  const rangeStart = products.length === 0 ? 0 : pageStartIndex + 1;
   const rangeEnd = Math.min(
     pageStartIndex + VISIBLE_PRODUCT_COUNT,
-    KOPERASI_PRODUCTS.length
+    products.length
   );
 
   const adminWaUrl = buildWhatsAppUrl(
     "Halo Admin KJWJA Koperasi Indonesia, saya ingin menanyakan layanan biro jasa kendaraan atau produk koperasi."
   );
 
-  const totalMobileServiceSlides = 1 + VEHICLE_SERVICES.length;
+  const totalMobileServiceSlides = 1 + services.length;
 
-  // Menyusun slide Dokumentasi Layanan & Sorotan Produk dengan gambar penuh & overlay teks transparan
+  // Memisahkan foto Galeri Aktivitas (1 utama + foto pendukung) dari Supabase atau fallback
+  const { featuredActivity, secondaryActivities } = useMemo(() => {
+    const aktivitasFromDb = galleryItems.filter(
+      (item) => item.section === "aktivitas" && item.image
+    );
+    if (aktivitasFromDb.length === 0) {
+      return {
+        featuredActivity: DEFAULT_ACTIVITY_FEATURED,
+        secondaryActivities: DEFAULT_ACTIVITY_ITEMS,
+      };
+    }
+    const featured =
+      aktivitasFromDb.find((item) => item.isFeatured) || aktivitasFromDb[0];
+    const others = aktivitasFromDb.filter((item) => item.id !== featured.id);
+    return {
+      featuredActivity: featured,
+      secondaryActivities: others.length > 0 ? others : DEFAULT_ACTIVITY_ITEMS,
+    };
+  }, [galleryItems]);
+
+  // Menyusun slide Dokumentasi Layanan & Sorotan Produk (otomatis dari Supabase)
   const highlightCarousels = useMemo(() => {
-    if (GALLERY_HIGHLIGHTS.length < 2) return [];
-
-    const serviceGallery = GALLERY_HIGHLIGHTS[0];
-    const productGallery = GALLERY_HIGHLIGHTS[1];
-    // ... sisa kode tetap sama
-    const simService = VEHICLE_SERVICES.find(
-      (srv) => srv.id === "srv-sim" || srv.id === "sim"
+    const docFromDb = galleryItems.filter(
+      (item) => item.section === "dokumentasi_layanan" && item.image
     );
+    const serviceSlides =
+      docFromDb.length > 0
+        ? docFromDb.map((item) => (
+            <div
+              key={`gal-doc-${item.id}`}
+              className="relative h-full w-full overflow-hidden rounded-2xl border border-neutral-200 bg-[#04202E] text-white"
+            >
+              <img
+                src={item.image}
+                alt={item.title}
+                draggable={false}
+                className="h-full w-full object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04202E]/90 via-[#04202E]/35 to-transparent"
+              />
+              <div className="absolute inset-x-0 bottom-0 p-5">
+                <h3 className="text-base font-bold text-white drop-shadow-xs">
+                  {item.title}
+                </h3>
+                {item.caption && (
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/90 drop-shadow-xs">
+                    {item.caption}
+                  </p>
+                )}
+              </div>
+            </div>
+          ))
+        : [
+            <div
+              key="gal-srv-utama"
+              className="relative h-full w-full overflow-hidden rounded-2xl border border-neutral-200 bg-[#04202E] text-white"
+            >
+              <img
+                src="/LayananJasa/dokumentasilayananjasa.webp"
+                alt="Dokumentasi Layanan KJWJA"
+                draggable={false}
+                className="h-full w-full object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04202E]/90 via-[#04202E]/35 to-transparent"
+              />
+              <div className="absolute inset-x-0 bottom-0 p-5">
+                <h3 className="text-base font-bold text-white drop-shadow-xs">
+                  Dokumentasi Layanan KJWJA
+                </h3>
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/90 drop-shadow-xs">
+                  Pendampingan administrasi kendaraan dan layanan masyarakat KJWJA DIY.
+                </p>
+              </div>
+            </div>,
+            <div
+              key="gal-srv-sim"
+              className="relative h-full w-full overflow-hidden rounded-2xl border border-neutral-200 bg-[#04202E] text-white"
+            >
+              <img
+                src="/LayananJasa/layananjasasim.webp"
+                alt="Konsultasi & Pengurusan SIM"
+                draggable={false}
+                className="h-full w-full object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04202E]/90 via-[#04202E]/35 to-transparent"
+              />
+              <div className="absolute inset-x-0 bottom-0 p-5">
+                <h3 className="text-base font-bold text-white drop-shadow-xs">
+                  Konsultasi &amp; Pengurusan SIM
+                </h3>
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/90 drop-shadow-xs">
+                  Pendampingan informasi persyaratan, jadwal layanan, dan alur administrasi pengurusan Surat Izin Mengemudi.
+                </p>
+              </div>
+            </div>,
+          ];
 
-    const serviceSlides = [
-      <div
-        key="gal-srv-utama"
-        className="relative h-full w-full overflow-hidden rounded-2xl border border-neutral-200 bg-[#04202E] text-white"
-      >
-        <img
-          src="/LayananJasa/dokumentasilayananjasa.webp"
-          alt={serviceGallery.title}
-          draggable={false}
-          className="h-full w-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04202E]/90 via-[#04202E]/35 to-transparent"
-        />
-        <div className="absolute inset-x-0 bottom-0 p-5">
-          <h3 className="text-base font-bold text-white drop-shadow-xs">
-            {serviceGallery.title}
-          </h3>
-          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/90 drop-shadow-xs">
-            {serviceGallery.caption}
-          </p>
-        </div>
-      </div>,
-      <div
-        key="gal-srv-sim"
-        className="relative h-full w-full overflow-hidden rounded-2xl border border-neutral-200 bg-[#04202E] text-white"
-      >
-        <img
-          src="/LayananJasa/layananjasasim.webp"
-          alt={simService?.title || "Konsultasi & Pengurusan SIM"}
-          draggable={false}
-          className="h-full w-full object-cover object-center"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04202E]/90 via-[#04202E]/35 to-transparent"
-        />
-        <div className="absolute inset-x-0 bottom-0 p-5">
-          <h3 className="text-base font-bold text-white drop-shadow-xs">
-            {simService?.title || "Konsultasi & Pengurusan SIM"}
-          </h3>
-          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/90 drop-shadow-xs">
-            {simService?.shortDesc ||
-              "Pendampingan informasi persyaratan, jadwal layanan, dan alur administrasi pengurusan Surat Izin Mengemudi."}
-          </p>
-        </div>
-      </div>,
-    ];
-
-    const productsWithImages = KOPERASI_PRODUCTS.filter((prd) =>
-      Boolean(prd.image)
-    );
+    const productsWithImages = products.filter((prd) => Boolean(prd.image));
     const productSlides = (
-      productsWithImages.length > 0 ? productsWithImages : KOPERASI_PRODUCTS
+      productsWithImages.length > 0 ? productsWithImages : products
     ).map((prd) => (
       <div
         key={`gal-${prd.id}`}
@@ -241,40 +345,42 @@ export default function DashboardPage({
       </div>
     ));
 
-    return [
+    const result = [
       {
-        id: serviceGallery.id,
-        tag: serviceGallery.tag,
+        id: "highlight-services",
+        tag: "Dokumentasi Layanan",
         slides: serviceSlides,
       },
-      {
-        id: productGallery.id,
-        tag: productGallery.tag,
-        slides: productSlides,
-      },
     ];
-  }, []);
+
+    if (productSlides.length > 0) {
+      result.push({
+        id: "highlight-products",
+        tag: "Sorotan Produk",
+        slides: productSlides,
+      });
+    }
+
+    return result;
+  }, [galleryItems, products]);
 
   return (
     <main className="bg-white text-[#04202E]">
-      {/* 1. HERO SECTION (GAMBAR UTUH 16:9 DI MOBILE + TEKS BERSIH DI BAWAH GAMBAR PADA MOBILE & OVERLAY DI DESKTOP) */}
+      {/* 1. HERO SECTION */}
       <section ref={heroScopeRef} className="bg-[#04202E] text-white">
         <div className="relative mx-auto w-full max-w-[1440px] overflow-hidden">
-          {/* Gambar Utama Hero (Full 16:9 di Mobile & Desktop) */}
           <div className="relative aspect-video w-full overflow-hidden md:max-h-[620px]">
             <img
               src="/hero.webp"
               alt="KJWJA Koperasi Indonesia"
               className="hero-bg-media h-full w-full object-cover object-center"
             />
-            {/* Gradasi halus hanya di desktop agar teks pojok kiri bawah terbaca tanpa menutupi gambar di mobile */}
             <div
               aria-hidden="true"
               className="pointer-events-none hidden md:absolute md:inset-0 md:block md:bg-gradient-to-tr md:from-[#04202E]/90 md:via-[#04202E]/35 md:to-transparent"
             />
           </div>
 
-          {/* Konten Teks & Tombol: di bawah gambar pada Mobile (< md), di pojok kiri bawah gambar pada Desktop (md+) */}
           <div className="relative z-10 bg-[#04202E] px-4 pb-6 pt-4 sm:px-6 md:absolute md:inset-0 md:flex md:items-end md:bg-transparent md:px-10 md:pb-12 md:pt-0 lg:px-12 lg:pb-16">
             <div className="w-full max-w-md lg:max-w-lg">
               <p className="hero-stagger-item text-xs font-semibold text-[#4FB3DA] sm:text-sm md:text-white/95 md:drop-shadow-xs">
@@ -297,7 +403,6 @@ export default function DashboardPage({
           </div>
         </div>
 
-        {/* Pita Info Operasional (Strip Tipis Biru Muda) */}
         <div className="bg-[#E1F2FA] text-[#04202E]">
           <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-1.5 px-4 py-2.5 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 sm:px-6">
             <div className="flex items-start gap-2.5 sm:items-center sm:gap-3">
@@ -315,7 +420,7 @@ export default function DashboardPage({
         </div>
       </section>
 
-      {/* 2. KATALOG PRODUK KOPERASI (HORIZONTAL SWIPE DI MOBILE + GRID 3 KOLOM DI DESKTOP) */}
+      {/* 2. KATALOG PRODUK KOPERASI */}
       <section className="mx-auto max-w-6xl px-4 pb-10 pt-10 sm:px-6 sm:pt-12">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -327,22 +432,20 @@ export default function DashboardPage({
             </p>
           </div>
 
-          {/* Penghitung Mobile Swipe (< 640px) */}
-          {KOPERASI_PRODUCTS.length > 0 && (
+          {products.length > 0 && (
             <span className="tabular-nums text-xs font-semibold text-[#04202E]/70 sm:hidden">
-              {activeMobileProductIdx + 1} / {KOPERASI_PRODUCTS.length}
+              {activeMobileProductIdx + 1} / {products.length}
             </span>
           )}
 
-          {/* Count Page Desktop (sm+) */}
           {hasCarousel && (
             <span className="hidden tabular-nums text-xs font-semibold text-[#04202E]/70 sm:inline">
-              {rangeStart}–{rangeEnd} dari {KOPERASI_PRODUCTS.length}
+              {rangeStart}–{rangeEnd} dari {products.length}
             </span>
           )}
         </div>
 
-        {/* MOBILE HORIZONTAL SWIPE CAROUSEL (< 640px) */}
+        {/* MOBILE HORIZONTAL SWIPE CAROUSEL */}
         <div className="mt-6 sm:hidden">
           <div
             ref={productSwipeRef}
@@ -350,12 +453,12 @@ export default function DashboardPage({
               handleSwipeScroll(
                 productSwipeRef,
                 setActiveMobileProductIdx,
-                KOPERASI_PRODUCTS.length
+                products.length
               )
             }
             className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {KOPERASI_PRODUCTS.map((product) => {
+            {products.map((product) => {
               const productWaUrl = buildWhatsAppUrl(
                 `Halo Admin KJWJA, saya ingin memesan produk "${product.name}" (${product.category}).`
               );
@@ -458,10 +561,9 @@ export default function DashboardPage({
             })}
           </div>
 
-          {/* Titik Indikator Geser Produk Mobile */}
-          {KOPERASI_PRODUCTS.length > 1 && (
+          {products.length > 1 && (
             <div className="mt-3 flex items-center justify-center gap-1.5">
-              {KOPERASI_PRODUCTS.map((prd, idx) => {
+              {products.map((prd, idx) => {
                 const isActive = idx === activeMobileProductIdx;
                 return (
                   <button
@@ -481,7 +583,7 @@ export default function DashboardPage({
           )}
         </div>
 
-        {/* DESKTOP GRID 3 KOLOM DENGAN TOMBOL PANAH SAMPING (sm+) */}
+        {/* DESKTOP GRID 3 KOLOM */}
         <div className="mt-7 hidden sm:flex sm:items-center sm:gap-3">
           {hasCarousel && (
             <button
@@ -621,7 +723,6 @@ export default function DashboardPage({
           )}
         </div>
 
-        {/* Tombol Tengah Bawah */}
         <div className="mt-7 text-center sm:mt-8">
           <button
             type="button"
@@ -634,7 +735,7 @@ export default function DashboardPage({
         </div>
       </section>
 
-      {/* 3. BIRO JASA PENGURUSAN KENDARAAN (HORIZONTAL SWIPE DI MOBILE + GRID 3 KOLOM DI DESKTOP) */}
+      {/* 3. BIRO JASA PENGURUSAN KENDARAAN */}
       <section className="border-y border-neutral-200 bg-[#F8FAFC] py-10 sm:py-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -656,7 +757,7 @@ export default function DashboardPage({
             </button>
           </div>
 
-          {/* MOBILE HORIZONTAL SWIPE CAROUSEL (< 640px) */}
+          {/* MOBILE HORIZONTAL SWIPE */}
           <div className="mt-6 sm:hidden">
             <div
               ref={serviceSwipeRef}
@@ -669,7 +770,6 @@ export default function DashboardPage({
               }
               className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              {/* Kartu 1: Panduan Konsultasi */}
               <div className="interactive-card flex w-[84vw] max-w-[320px] shrink-0 snap-start flex-col justify-between rounded-2xl bg-[#04202E] p-5 text-white">
                 <div>
                   <FileCheck2 className="h-8 w-8 text-[#4FB3DA]" />
@@ -691,8 +791,7 @@ export default function DashboardPage({
                 </a>
               </div>
 
-              {/* Kartu Layanan Kendaraan */}
-              {VEHICLE_SERVICES.map((service) => (
+              {services.map((service) => (
                 <div
                   key={`mobile-${service.id}`}
                   className="interactive-card flex w-[84vw] max-w-[320px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs"
@@ -704,11 +803,18 @@ export default function DashboardPage({
                     <h3 className="mt-3 text-base font-bold text-[#04202E]">
                       {service.title}
                     </h3>
-                    <ul className="mt-2.5 space-y-1 text-xs text-[#2A0800]/75">
-                      {service.variants.map((v) => (
-                        <li key={v}>• {v}</li>
-                      ))}
-                    </ul>
+                    {Array.isArray(service.variants) &&
+                    service.variants.length > 0 ? (
+                      <ul className="mt-2.5 space-y-1 text-xs text-[#2A0800]/75">
+                        {service.variants.map((v) => (
+                          <li key={v}>• {v}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-[#2A0800]/75">
+                        {service.shortDesc}
+                      </p>
+                    )}
                   </div>
 
                   <div className="mt-5 flex items-center gap-2">
@@ -743,7 +849,6 @@ export default function DashboardPage({
               ))}
             </div>
 
-            {/* Titik Indikator Geser Jasa Mobile */}
             <div className="mt-3 flex items-center justify-center gap-1.5">
               {Array.from({ length: totalMobileServiceSlides }).map((_, idx) => {
                 const isActive = idx === activeMobileServiceIdx;
@@ -764,14 +869,13 @@ export default function DashboardPage({
             </div>
           </div>
 
-          {/* DESKTOP GRID 3 KOLOM (sm+) */}
+          {/* DESKTOP GRID 3 KOLOM */}
           <AnimatedContent
             stagger={0.07}
             distance={36}
             duration={0.65}
             className="mt-7 hidden gap-5 sm:grid lg:grid-cols-3"
           >
-            {/* Kartu 1: Panduan Konsultasi */}
             <div className="interactive-card flex flex-col justify-between rounded-xl bg-[#04202E] p-6 text-white">
               <div>
                 <FileCheck2 className="h-8 w-8 text-[#4FB3DA]" />
@@ -793,8 +897,7 @@ export default function DashboardPage({
               </a>
             </div>
 
-            {/* Kartu Layanan Kendaraan (SIM & STNK/BPKB) */}
-            {VEHICLE_SERVICES.map((service) => (
+            {services.map((service) => (
               <div
                 key={service.id}
                 className="interactive-card flex flex-col justify-between rounded-xl border border-neutral-200 bg-white p-6 hover:border-[#1786B4]"
@@ -806,11 +909,18 @@ export default function DashboardPage({
                   <h3 className="mt-3 text-base font-bold text-[#04202E]">
                     {service.title}
                   </h3>
-                  <ul className="mt-2.5 space-y-1 text-xs text-[#2A0800]/75">
-                    {service.variants.map((v) => (
-                      <li key={v}>• {v}</li>
-                    ))}
-                  </ul>
+                  {Array.isArray(service.variants) &&
+                  service.variants.length > 0 ? (
+                    <ul className="mt-2.5 space-y-1 text-xs text-[#2A0800]/75">
+                      {service.variants.map((v) => (
+                        <li key={v}>• {v}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-[#2A0800]/75">
+                      {service.shortDesc}
+                    </p>
+                  )}
                 </div>
 
                 <div className="mt-5 flex items-center gap-2">
@@ -848,7 +958,7 @@ export default function DashboardPage({
         </div>
       </section>
 
-      {/* 4. DOKUMENTASI LAYANAN & SOROTAN PRODUK (AUTOPLAY + TRANSISI HALUS DI DALAM KOTAK) */}
+      {/* 4. DOKUMENTASI LAYANAN & SOROTAN PRODUK */}
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <AnimatedContent
           stagger={0.12}
@@ -885,13 +995,12 @@ export default function DashboardPage({
         </AnimatedContent>
       </section>
 
-      {/* 5. AKSES CEPAT LAYANAN & KATEGORI (HORIZONTAL SWIPE RAIL DI MOBILE + GRID 6 KOLOM DI DESKTOP) */}
+      {/* 5. AKSES CEPAT LAYANAN & KATEGORI */}
       <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <h2 className="text-left text-lg font-extrabold tracking-tight text-[#04202E] sm:text-center sm:text-xl">
           AKSES CEPAT <span className="text-[#1786B4]">LAYANAN &amp; KATEGORI</span>
         </h2>
 
-        {/* Mobile Horizontal Swipe Rail (< 640px) */}
         <div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:hidden [&::-webkit-scrollbar]:hidden">
           {QUICK_ACCESS_LINKS.map((link) => (
             <button
@@ -899,10 +1008,9 @@ export default function DashboardPage({
               type="button"
               onClick={() => {
                 if (link.serviceId) {
-                  const found = VEHICLE_SERVICES.find(
-                    (s) => s.id === link.serviceId
-                  );
+                  const found = services.find((s) => s.id === link.serviceId);
                   if (found) onSelectService(found);
+                  else onNavigate("biro-jasa");
                 } else {
                   onNavigate(link.targetPage);
                 }
@@ -923,7 +1031,6 @@ export default function DashboardPage({
           ))}
         </div>
 
-        {/* Desktop Grid 6 Kolom (sm+) */}
         <AnimatedContent
           stagger={0.05}
           distance={28}
@@ -936,10 +1043,9 @@ export default function DashboardPage({
               type="button"
               onClick={() => {
                 if (link.serviceId) {
-                  const found = VEHICLE_SERVICES.find(
-                    (s) => s.id === link.serviceId
-                  );
+                  const found = services.find((s) => s.id === link.serviceId);
                   if (found) onSelectService(found);
+                  else onNavigate("biro-jasa");
                 } else {
                   onNavigate(link.targetPage);
                 }
@@ -976,8 +1082,8 @@ export default function DashboardPage({
             <div className="mt-4 grid gap-3 sm:grid-cols-12">
               <div className="relative min-h-56 overflow-hidden rounded-2xl border border-neutral-200 bg-[#04202E] text-white sm:col-span-6 sm:min-h-64">
                 <img
-                  src="/dokumentasi/fotoberita1.webp"
-                  alt="Dokumentasi Kegiatan Pelayanan dan Produksi KJWJA"
+                  src={featuredActivity.image}
+                  alt={featuredActivity.title}
                   loading="lazy"
                   draggable={false}
                   className="h-full w-full object-cover object-center"
@@ -988,24 +1094,23 @@ export default function DashboardPage({
                 />
                 <div className="absolute inset-x-0 bottom-0 p-5">
                   <p className="text-xs font-semibold text-[#4FB3DA]">
-                    Dokumentasi Utama
+                    {featuredActivity.caption || "Dokumentasi Utama"}
                   </p>
                   <p className="mt-1 text-sm font-bold leading-snug text-white drop-shadow-xs">
-                    Kegiatan Pelayanan &amp; Produksi KJWJA DIY
+                    {featuredActivity.title}
                   </p>
                 </div>
               </div>
 
-              {/* Mobile Horizontal Swipe Strip untuk 4 Slot Aktivitas (< 640px) + Grid 2x2 di Desktop */}
               <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:col-span-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
-                {ACTIVITY_GALLERY_ITEMS.map((slot) => (
+                {secondaryActivities.map((slot) => (
                   <div
-                    key={slot.label}
+                    key={slot.id}
                     className="relative h-36 w-[44vw] max-w-[176px] shrink-0 snap-start overflow-hidden rounded-xl border border-neutral-200 bg-[#04202E] sm:w-auto sm:max-w-none"
                   >
                     <img
                       src={slot.image}
-                      alt={slot.alt}
+                      alt={slot.caption || slot.title}
                       loading="lazy"
                       draggable={false}
                       className="h-full w-full object-cover object-center"
@@ -1015,7 +1120,7 @@ export default function DashboardPage({
                       className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04202E]/90 via-[#04202E]/35 to-transparent"
                     />
                     <span className="absolute inset-x-0 bottom-0 p-3 text-left text-xs font-semibold leading-snug text-white drop-shadow-xs">
-                      {slot.label}
+                      {slot.title}
                     </span>
                   </div>
                 ))}
@@ -1028,7 +1133,7 @@ export default function DashboardPage({
               PENGUMUMAN
             </h2>
             <div className="mt-4 space-y-3">
-              {ANNOUNCEMENTS.map((item) => (
+              {announcements.map((item) => (
                 <article
                   key={item.id}
                   className="interactive-card rounded-xl border border-neutral-200 bg-white p-4 shadow-2xs"

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Briefcase,
@@ -16,6 +16,7 @@ import {
   VEHICLE_SERVICES,
   buildWhatsAppUrl,
 } from "../data/kjwjaData";
+import { fetchServices } from "../lib/kjwjaApi";
 import AnimatedContent from "../components/AnimatedContent";
 import ShareItemModal from "../components/ShareItemModal";
 
@@ -45,12 +46,28 @@ const HOW_IT_WORKS_STEPS = [
 ];
 
 export default function BiroJasaPage({ onSelectService, onShareItem }) {
+  const [services, setServices] = useState(VEHICLE_SERVICES);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Semua");
   const [localShareItem, setLocalShareItem] = useState(null);
   const [activeMobileStepIdx, setActiveMobileStepIdx] = useState(0);
 
   const stepsSwipeRef = useRef(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    fetchServices()
+      .then((data) => {
+        if (isMounted) {
+          setServices(data || []);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleStepsScroll = () => {
     const el = stepsSwipeRef.current;
@@ -94,7 +111,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
   };
 
   const filteredServices = useMemo(() => {
-    return VEHICLE_SERVICES.filter((srv) => {
+    return services.filter((srv) => {
       const matchCategory =
         selectedCategory === "Semua" || srv.category === selectedCategory;
       const needle = searchTerm.trim().toLowerCase();
@@ -107,7 +124,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
         (srv.variants || []).some((v) => v.toLowerCase().includes(needle));
       return matchCategory && matchQuery;
     });
-  }, [searchTerm, selectedCategory]);
+  }, [services, searchTerm, selectedCategory]);
 
   const generalServiceWaUrl = buildWhatsAppUrl(
     "Halo Admin KJWJA, saya ingin berkonsultasi mengenai layanan Konsultasi & Pengurusan SIM atau Pengurusan STNK & BPKB (R2 & R4)."
@@ -209,7 +226,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
             </div>
 
             <p className="tabular-nums text-xs font-semibold text-[#04202E]/70">
-              Menampilkan {filteredServices.length} dari {VEHICLE_SERVICES.length}{" "}
+              Menampilkan {filteredServices.length} dari {services.length}{" "}
               layanan jasa
             </p>
           </div>
@@ -304,20 +321,23 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
                       </p>
 
                       {/* Cakupan Layanan */}
-                      <div className="mt-4 space-y-1.5 border-t border-neutral-100 pt-4">
-                        <p className="text-xs font-bold text-[#04202E]">
-                          Cakupan &amp; Kebutuhan Awal:
-                        </p>
-                        {service.variants.map((variant) => (
-                          <div
-                            key={`${service.id}-${variant}`}
-                            className="flex items-start gap-2 text-xs text-[#2A0800]/80"
-                          >
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1786B4]" />
-                            <span>{variant}</span>
+                      {Array.isArray(service.variants) &&
+                        service.variants.length > 0 && (
+                          <div className="mt-4 space-y-1.5 border-t border-neutral-100 pt-4">
+                            <p className="text-xs font-bold text-[#04202E]">
+                              Cakupan &amp; Kebutuhan Awal:
+                            </p>
+                            {service.variants.map((variant) => (
+                              <div
+                                key={`${service.id}-${variant}`}
+                                className="flex items-start gap-2 text-xs text-[#2A0800]/80"
+                              >
+                                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1786B4]" />
+                                <span>{variant}</span>
+                              </div>
+                            ))}
                           </div>
-                        ))}
-                      </div>
+                        )}
                     </div>
                   </div>
 
@@ -359,7 +379,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
         )}
       </section>
 
-      {/* 3. ALUR PENGAJUAN LAYANAN JASA KJWJA (HORIZONTAL SWIPE DI MOBILE + GRID 3 KOLOM DI DESKTOP) */}
+      {/* 3. ALUR PENGAJUAN LAYANAN JASA KJWJA */}
       <section className="border-t border-neutral-200 bg-[#F8FAFC] py-10 sm:py-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="max-w-2xl">
