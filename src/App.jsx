@@ -7,7 +7,6 @@ import DashboardPage from "./pages/DashboardPage";
 import BiroJasaPage from "./pages/BiroJasaPage";
 import KatalogProdukPage from "./pages/KatalogProdukPage";
 import AgendaPage from "./pages/AgendaPage";
-import BeritaPage from "./pages/BeritaPage";
 import ProfilPage from "./pages/ProfilPage";
 import AdminLoginPage from "./pages/AdminLoginPage";
 
@@ -78,8 +77,6 @@ export default function App() {
         )}
 
         {activePage === "agenda" && <AgendaPage />}
-
-        {activePage === "berita" && <BeritaPage />}
 
         {activePage === "profil" && <ProfilPage />}
       </div>
