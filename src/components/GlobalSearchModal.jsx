@@ -96,7 +96,7 @@ export default function GlobalSearchModal({
       type: "service",
       title: srv.title,
       subtitle: `di KJWJA Jasa • ${srv.code}`,
-      keywords: `${srv.title} ${srv.code} ${srv.shortDesc} ${(srv.variants || []).join(" ")}`,
+      keywords: `${srv.title} ${srv.code} ${srv.summary || ""} ${srv.shortDesc || ""} ${(srv.variants || []).join(" ")}`,
       raw: srv,
     }));
 
@@ -105,7 +105,7 @@ export default function GlobalSearchModal({
       type: "product",
       title: prd.name,
       subtitle: `di KJWJA Produk • ${prd.category}`,
-      keywords: `${prd.name} ${prd.category} ${prd.shortDesc}`,
+      keywords: `${prd.name} ${prd.category} ${prd.summary || ""} ${prd.shortDesc || ""}`,
       raw: prd,
     }));
 
@@ -188,16 +188,22 @@ export default function GlobalSearchModal({
     onClose();
 
     if (item.type === "service") {
-      onNavigate?.("biro-jasa");
-      onSelectService?.(item.raw);
+      if (onSelectService) {
+        onSelectService(item.raw);
+      } else {
+        onNavigate?.("biro-jasa");
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
     if (item.type === "product") {
       onQuickSearch?.("");
-      onNavigate?.("produk");
-      onSelectProduct?.(item.raw);
+      if (onSelectProduct) {
+        onSelectProduct(item.raw);
+      } else {
+        onNavigate?.("produk");
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }

@@ -52,7 +52,7 @@ export default function KatalogProdukPage({
       id: product.id,
       title: product.name,
       subtitle: product.category,
-      description: product.shortDesc,
+      description: product.summary || product.shortDesc,
       image: product.image,
       priceOrBadge: product.priceLabel,
     };
@@ -72,7 +72,8 @@ export default function KatalogProdukPage({
         !needle ||
         product.name.toLowerCase().includes(needle) ||
         product.category.toLowerCase().includes(needle) ||
-        product.shortDesc.toLowerCase().includes(needle);
+        (product.summary || "").toLowerCase().includes(needle) ||
+        (product.shortDesc || "").toLowerCase().includes(needle);
       return matchCategory && matchQuery;
     });
   }, [products, searchTerm, selectedCategory]);
@@ -204,11 +205,12 @@ export default function KatalogProdukPage({
               const orderWaUrl = buildWhatsAppUrl(
                 `Halo Admin KJWJA, saya ingin memesan atau menanyakan stok "${product.name}".`
               );
+              const cardSummary = product.summary || product.shortDesc || "";
 
               return (
                 <article
                   key={product.id}
-                  className="interactive-card flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs hover:border-[#1786B4]/60 hover:shadow-md sm:p-5"
+                  className="interactive-card flex h-full flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs hover:border-[#1786B4]/60 hover:shadow-md sm:p-5"
                 >
                   <div>
                     <button
@@ -250,8 +252,8 @@ export default function KatalogProdukPage({
                       {product.priceLabel}
                     </p>
 
-                    <p className="mt-2 text-xs leading-relaxed text-[#2A0800]/75">
-                      {product.shortDesc}
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#2A0800]/75">
+                      {cardSummary}
                     </p>
 
                     {product.isHealthProduct && (

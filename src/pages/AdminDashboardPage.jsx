@@ -30,7 +30,22 @@ const SECTIONS = [
       { name: "category", label: "Kategori", required: true, placeholder: "Sembako & Beras / Obat & Kesehatan / Minuman / Produk Lainnya" },
       { name: "price_label", label: "Label Harga", required: true, placeholder: "Contoh: Rp 75.000" },
       { name: "stock_status", label: "Status Stok", required: true, placeholder: "Tersedia / Habis" },
-      { name: "short_desc", label: "Deskripsi Singkat", type: "textarea", required: true, placeholder: "Ringkasan manfaat atau isi paket produk" },
+      {
+        name: "summary",
+        label: "Deskripsi Singkat (Tampil di Kartu Depan)",
+        type: "textarea",
+        rows: 2,
+        required: true,
+        placeholder: "Contoh: Suplemen propolis alami untuk membantu menjaga daya tahan tubuh.",
+      },
+      {
+        name: "short_desc",
+        label: "Deskripsi Lengkap (Tampil di Halaman Detail Produk)",
+        type: "textarea",
+        rows: 5,
+        required: true,
+        placeholder: "Tulis manfaat lengkap, keunggulan, aturan pakai, dan informasi detail produk.",
+      },
       { name: "image", label: "Foto Produk (Upload atau URL)", type: "image", placeholder: "/Produk/nama-foto.webp atau https://..." },
       { name: "is_health_product", label: "Produk Kesehatan / Herbal (BPOM)", type: "checkbox" },
       { name: "compliance_note", label: "Catatan Izin Edar / Kepatuhan", placeholder: "Opsional, misal: Terdaftar BPOM & Halal" },
@@ -45,7 +60,22 @@ const SECTIONS = [
       { name: "code", label: "Kode Layanan", required: true, placeholder: "Contoh: STNK / BPKB / SIM" },
       { name: "title", label: "Judul Layanan", required: true, placeholder: "Contoh: Perpanjangan STNK Tahunan" },
       { name: "category", label: "Kategori", required: true, placeholder: "Administrasi Kendaraan / Wisata & Ziarah" },
-      { name: "short_desc", label: "Deskripsi Singkat", type: "textarea", required: true, placeholder: "Penjelasan singkat layanan jasa" },
+      {
+        name: "summary",
+        label: "Deskripsi Singkat (Tampil di Kartu Depan)",
+        type: "textarea",
+        rows: 2,
+        required: true,
+        placeholder: "Ringkasan 1 kalimat yang tampil di kartu depan layanan.",
+      },
+      {
+        name: "short_desc",
+        label: "Deskripsi Lengkap (Tampil di Halaman Detail Jasa)",
+        type: "textarea",
+        rows: 5,
+        required: true,
+        placeholder: "Penjelasan lengkap mengenai cakupan dan alur layanan jasa.",
+      },
       { name: "fee_placeholder", label: "Estimasi Biaya", placeholder: "Contoh: Sesuai tarif resmi + jasa" },
       { name: "duration_placeholder", label: "Estimasi Durasi", placeholder: "Contoh: 1-2 hari kerja" },
       { name: "image", label: "Foto Layanan (Upload atau URL)", type: "image", placeholder: "/LayananJasa/nama-foto.webp" },
@@ -446,7 +476,8 @@ export default function AdminDashboardPage({
             <div className="divide-y divide-neutral-200">
               {items.map((item) => {
                 const title = item.name || item.title || item.id;
-                const desc = item.short_desc || item.summary || item.caption || "";
+                const desc =
+                  item.summary || item.short_desc || item.caption || "";
                 const meta =
                   item.price_label ||
                   item.event_date ||
@@ -645,7 +676,7 @@ export default function AdminDashboardPage({
                       </label>
                       {field.type === "textarea" ? (
                         <textarea
-                          rows={3}
+                          rows={field.rows || 3}
                           required={Boolean(field.required)}
                           value={formData[field.name] ?? ""}
                           onChange={(e) =>

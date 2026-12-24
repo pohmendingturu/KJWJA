@@ -8,24 +8,30 @@ import {
   Car,
   Compass,
   ExternalLink,
+  FileText,
   GraduationCap,
   HandHeart,
   HeartHandshake,
+  History,
   Instagram,
   Landmark,
+  Mail,
   MapPin,
   MessageCircle,
   Navigation,
+  Phone,
   Scale,
+  ShieldCheck,
   ShoppingBag,
-  Sprout,
   UserCheck,
   Users,
   X,
 } from "lucide-react";
 import { buildWhatsAppUrl } from "../data/kjwjaData";
 import AnimatedContent from "../components/AnimatedContent";
+import Carousel from "../components/Carousel";
 import CountUp from "../components/CountUp";
+import ShinyText from "../components/ShinyText";
 import SpotlightCard from "../components/SpotlightCard";
 
 const GOOGLE_MAPS_URL =
@@ -38,23 +44,23 @@ const INSTAGRAM_URL =
   "https://www.instagram.com/koperasijasawisatajogjaamanah/";
 
 const HERO_PHOTO_SRC = "/dokumentasi/herotentangkami.webp";
-const HISTORY_PHOTO_SRC = "/dokumentasi/sejarahperintisan.webp";
 const ACHIEVEMENT_PHOTO_SRC = "/dokumentasi/penyaluranberasbulanan.webp";
 
 const SECTION_TABS = [
   { id: "informasi-umum", label: "Informasi Umum" },
+  { id: "sejarah-perjalanan", label: "Perjalanan Sejarah" },
   { id: "inisiator-nilai", label: "Inisiator & Ciri Khas" },
   { id: "unit-usaha-prestasi", label: "Unit Usaha & Pencapaian" },
 ];
 
 const HIGHLIGHT_NUMBERS = [
   {
-    id: "stat-modal",
-    icon: Sprout,
-    value: "Rp11 Juta",
-    count: { from: 0, to: 11, prefix: "Rp", suffix: " Juta" },
-    label: "Modal Awal Swadaya",
-    note: "Patungan pendiri dan jamaah dari nol",
+    id: "stat-anggota",
+    icon: Users,
+    value: "24 Anggota",
+    count: { from: 0, to: 24, suffix: " Anggota" },
+    label: "Anggota Terdaftar",
+    note: "Penggerak & jamaah aktif KJWJA DIY",
   },
   {
     id: "stat-pilar",
@@ -72,6 +78,66 @@ const HIGHLIGHT_NUMBERS = [
     label: "Pembinaan & Sinergi",
     note: "Kemenag Kota Yogyakarta & Dinkop UKM DIY",
   },
+];
+
+const HISTORY_TIMELINE = [
+  {
+    id: "tl-2022",
+    period: "September – November 2022",
+    title: "Lahirnya Gagasan & Koordinasi Awal",
+    description:
+      "Pertemuan koordinasi pembentukan koperasi kawasan wisata religi digelar di Aula Sri Tanjung Lantai 2 Kemantren Mantrijeron (30 September, 4 November, dan 18 November 2022), dilanjutkan survei lokasi sekretariat di Jl. Dongkelan No. 351 pada 25 November 2022.",
+    image: "/dokumentasi/sejarahperintisan.webp",
+  },
+  {
+    id: "tl-2023-jan",
+    period: "19 Januari 2023",
+    title: "Pendirian Resmi KJWJA DIY",
+    description:
+      "KJWJA resmi berdiri di Aula Sri Tanjung Kemantren Mantrijeron dengan kelengkapan legalitas Akta Notaris No. 06 tanggal 19 Januari 2023, NIK Koperasi: 3402140050060, dan NPWP: 62.826.093.7-543.000.",
+    image: "/dokumentasi/pembinaankemenag.webp",
+  },
+  {
+    id: "tl-2023-mei",
+    period: "Mei – Juni 2023",
+    title: "Penguatan Digitalisasi & Pembinaan Dinas",
+    description:
+      "Pengurus mengikuti rangkaian Diklat Digitalisasi Usaha dan Pelayanan Digital Koperasi bersama Dinas Koperasi dan UMKM DIY di Hotel Grand Kangen Yogyakarta serta pendampingan tindak lanjut di sekretariat Jl. Dongkelan No. 351.",
+    image: "/dokumentasi/sekolahbisnis.webp",
+  },
+  {
+    id: "tl-2024-jan",
+    period: "November 2023 – Januari 2024",
+    title: "Realisasi Usaha & RAT Ke-1",
+    description:
+      "Memulai realisasi unit perdagangan beras dan produksi kaos (konveksi), lalu menyelenggarakan Rapat Anggota Tahunan (RAT) ke-1 pada 19 Januari 2024 sebagai bentuk transparansi tutup buku tahun pertama.",
+    image: "/dokumentasi/sembako.webp",
+  },
+  {
+    id: "tl-2024-sep",
+    period: "September – November 2024",
+    title: "Kemitraan Sekretariat & Ekspansi Layanan",
+    description:
+      "Penandatanganan nota kesepahaman (MoU) pemanfaatan gedung kantor dan pusat usaha bersama dengan H. M. Said, ST di Jl. Dongkelan No. 351 pada 25 September 2024, dilanjutkan pertemuan koordinasi 8 November 2024 terkait penyewaan angkringan, labelisasi produk UMKM DIY, dan layanan jasa STNK & BPKB.",
+    image: "/dokumentasi/imagebangunan.webp",
+  },
+  {
+    id: "tl-2025",
+    period: "2025 – Sekarang",
+    title: "Penguatan Kelembagaan & Pengembangan Usaha",
+    description:
+      "Terus berkembang dengan 24 anggota terdaftar, pengawasan tata kelola kelembagaan, serta pengembangan berbagai unit layanan mulai dari paket haji/umrah, usaha warung & angkringan, produk sembako/herbal, jasa administrasi kendaraan, hingga persiapan suplai beras untuk program Makanan Bergizi Siswa.",
+    image: "/dokumentasi/penyaluranberasbulanan.webp",
+  },
+];
+
+const LEGALITY_INFO = [
+  { label: "Akta Notaris", value: "No. 06 (19 Januari 2023)" },
+  { label: "NIK Koperasi", value: "3402140050060" },
+  { label: "NPWP", value: "62.826.093.7-543.000" },
+  { label: "Ketua", value: "H. Nunuk Rijojo Adi, M.Ag." },
+  { label: "Sekretaris", value: "Said Muhammad, S.T." },
+  { label: "Pengawas", value: "Drs. H. Rohmat, MM.Akt." },
 ];
 
 const FOUNDER_PROFILE = {
@@ -125,7 +191,7 @@ const FOUNDER_PROFILE = {
     {
       title: "Pendirian & Pengelolaan KJWJA",
       detail:
-        "Menggerakkan jamaah untuk membangun koperasi mandiri dari modal awal swadaya Rp11 juta hingga mampu menjalankan unit wisata religi, perdagangan sembako/beras bulanan, serta kerja sama kantor usaha bersama di Sewon, Bantul.",
+        "Menggerakkan jamaah untuk membangun koperasi mandiri hingga mampu menjalankan unit wisata religi, perdagangan sembako/beras bulanan, serta kerja sama kantor usaha bersama di Sewon, Bantul.",
     },
     {
       title: "Pendampingan Anak Yatim Piatu & Madrasah Diniyah",
@@ -303,9 +369,9 @@ const BUSINESS_PILLARS = [
 const ACHIEVEMENTS = [
   {
     id: "ach-1",
-    title: "Bertahan dan Tumbuh dari Modal Rp11 Juta",
+    title: "Bertahan dan Tumbuh dari Swadaya Mandiri",
     description:
-      "Mampu membangun unit usaha riil (wisata, sembako, konveksi, jasa dokumen) dari modal awal swadaya yang sangat terbatas tanpa bergantung pada pinjaman besar.",
+      "Mampu membangun unit usaha riil (wisata, sembako, konveksi, jasa dokumen) dari swadaya anggota tanpa bergantung pada pinjaman besar.",
   },
   {
     id: "ach-2",
@@ -321,15 +387,16 @@ const ACHIEVEMENTS = [
   },
   {
     id: "ach-4",
-    title: "Ekspansi Menuju Simpan Pinjam",
+    title: "Ekspansi Menuju Simpan Pinjam & Suplai Pangan",
     description:
-      "Setelah sukses menjalankan sektor jasa wisata dan perdagangan riil, KJWJA menyiapkan langkah pengembangan layanan unit Simpan Pinjam untuk memperkuat permodalan usaha para anggotanya.",
+      "Setelah sukses menjalankan sektor jasa wisata dan perdagangan riil, KJWJA menyiapkan langkah pengembangan layanan unit Simpan Pinjam serta persiapan suplai beras untuk program Makanan Bergizi Siswa.",
   },
 ];
 
 export default function ProfilPage() {
   const [activeTab, setActiveTab] = useState("informasi-umum");
   const [selectedInitiator, setSelectedInitiator] = useState(null);
+  const [activeTimelineIndex, setActiveTimelineIndex] = useState(0);
 
   useEffect(() => {
     if (!selectedInitiator) return undefined;
@@ -365,6 +432,39 @@ export default function ProfilPage() {
       target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
+
+  const timelineCarouselItems = HISTORY_TIMELINE.map((item) => (
+    <article
+      key={item.id}
+      className="flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs"
+    >
+      <div className="relative h-44 w-full shrink-0 overflow-hidden border-b border-neutral-200 bg-[#04202E]">
+        <img
+          src={item.image}
+          alt={item.title}
+          draggable={false}
+          className="h-full w-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04202E]/80 via-[#04202E]/20 to-transparent"
+        />
+        <span className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#1786B4] px-3 py-1 text-xs font-bold text-white shadow-xs">
+          <History className="h-3.5 w-3.5" />
+          {item.period}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="text-base font-extrabold leading-snug text-[#04202E]">
+          {item.title}
+        </h3>
+        <p className="mt-2 text-xs leading-relaxed text-[#2A0800]/80 sm:text-sm">
+          {item.description}
+        </p>
+      </div>
+    </article>
+  ));
 
   const PartnerIcon = PARTNER_OFFICE.icon;
   const NetworkIcon = INSTITUTIONAL_NETWORK.icon;
@@ -439,7 +539,7 @@ export default function ProfilPage() {
         </div>
       </div>
 
-      {/* 3. SEKILAS TENTANG KJWJA & LOKASI GOOGLE MAPS */}
+      {/* 3. SEKILAS TENTANG KJWJA, BADAN HUKUM, LEGALITAS & LOKASI GOOGLE MAPS */}
       <section
         id="informasi-umum"
         className="mx-auto max-w-6xl scroll-mt-28 px-4 py-10 sm:px-6 sm:py-12"
@@ -484,7 +584,7 @@ export default function ProfilPage() {
             </div>
           </div>
 
-          {/* Kolom Kanan: Ringkasan & Identitas Resmi */}
+          {/* Kolom Kanan: Ringkasan, Status Badan Hukum & Legalitas Resmi */}
           <div className="lg:col-span-6">
             <h2 className="text-2xl font-extrabold tracking-tight text-[#04202E] sm:text-3xl">
               Sekilas Tentang <span className="text-[#1786B4]">KJWJA</span>
@@ -493,53 +593,71 @@ export default function ProfilPage() {
               <strong>KJWJA</strong> adalah{" "}
               <strong>Koperasi Jasa Wisata Jogja Amanah</strong>, sebuah
               koperasi berbasis komunitas di Yogyakarta yang lahir dari inisiatif
-              penyuluh agama bersama jamaah untuk menggabungkan layanan wisata,
-              perdagangan, dan pemberdayaan ekonomi umat.
+              penyuluh agama bersama jamaah untuk mewujudkan kemandirian ekonomi
+              umat sekaligus membangun visi <strong>Lumbung Mataram</strong> di
+              zona kawasan wisata religi Krapyak, Dukuh, Winongo, Dongkelan, dan
+              Kauman.
             </p>
 
-            {/* Kartu Identitas, Lokasi & Media Sosial */}
-            <div className="mt-5 space-y-3 rounded-2xl border border-neutral-200 bg-[#F8FAFC] p-5 text-xs sm:text-sm">
-              <div>
-                <span className="font-bold text-[#04202E]">Nama Resmi: </span>
-                <span className="text-[#2A0800]/85">
-                  Koperasi Jasa Wisata Jogja Amanah (KJWJA)
+            {/* Kartu SpotlightCard untuk Badan Hukum, Legalitas & Kontak Resmi */}
+            <SpotlightCard
+              theme="light"
+              spotlightColor="#1786B4"
+              intensity={0.12}
+              spotlightSize={240}
+              softness={0.75}
+              borderGlow={0.5}
+              proximity={70}
+              className="mt-5 border border-neutral-200 bg-[#F8FAFC] p-5 sm:p-6"
+            >
+              {/* Sorotan Utama: Badan Hukum */}
+              <div className="mb-4 flex items-start gap-3.5 rounded-2xl border border-[#1786B4]/30 bg-[#E1F2FA]/70 p-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1786B4] text-white shadow-xs">
+                  <ShieldCheck className="h-6 w-6" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#0F5E83]">
+                    Status Badan Hukum
+                  </span>
+                  <p className="mt-0.5 text-sm font-extrabold leading-snug text-[#04202E]">
+                    Berbadan Hukum Koperasi Jasa
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#04202E]/80">
+                    Akta Notaris No. 06 tanggal 19 Januari 2023 &middot; NIK Koperasi: 3402140050060
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-[#04202E]">
+                <FileText className="h-4 w-4 text-[#1786B4]" />
+                Legalitas Resmi &amp; Susunan Inti
+              </div>
+
+              <div className="mt-3.5 grid gap-2.5 text-xs sm:grid-cols-2 sm:text-sm">
+                {LEGALITY_INFO.map((info) => (
+                  <div key={info.label}>
+                    <span className="block text-[11px] font-semibold uppercase tracking-wide text-[#04202E]/60">
+                      {info.label}
+                    </span>
+                    <span className="font-bold text-[#04202E]">
+                      {info.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-neutral-200/80 pt-3.5 text-xs text-[#2A0800]/80">
+                <span className="inline-flex items-center gap-1.5">
+                  <Phone className="h-3.5 w-3.5 text-[#1786B4]" />
+                  0815-7808-6088
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Mail className="h-3.5 w-3.5 text-[#1786B4]" />
+                  koperasijwja@gmail.com
                 </span>
               </div>
 
-              <div>
-                <span className="font-bold text-[#04202E]">
-                  Alamat Kantor / Sekretariat:{" "}
-                </span>
-                <span className="text-[#2A0800]/85">
-                  Jl. Dongkelan No. 351, Dusun Krapyak Kulon, Desa/Kelurahan
-                  Panggungharjo, Kec. Sewon, Kabupaten Bantul, Daerah Istimewa
-                  Yogyakarta.
-                </span>
-              </div>
-
-              <div>
-                <span className="font-bold text-[#04202E]">
-                  Pendiri &amp; Tokoh Utama:{" "}
-                </span>
-                <span className="text-[#2A0800]/85">
-                  H. Nunuk Rijojo Adi, M.Ag. (Penyuluh Agama Islam dari KUA
-                  Kemantren Mantrijeron, Kota Yogyakarta, penggerak Majelis
-                  Dzikir dan Doa Muhyin Nufuus).
-                </span>
-              </div>
-
-              <div>
-                <span className="font-bold text-[#04202E]">
-                  Afiliasi &amp; Pembinaan:{" "}
-                </span>
-                <span className="text-[#2A0800]/85">
-                  Kelompok binaan penyuluh agama Kemenag Kota Yogyakarta yang
-                  mendapat pendampingan dan sosialisasi dari Dinas Koperasi dan
-                  UKM DIY.
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
                 <a
                   href={INSTAGRAM_URL}
                   target="_blank"
@@ -561,7 +679,7 @@ export default function ProfilPage() {
                   Konsultasi via WA
                 </a>
               </div>
-            </div>
+            </SpotlightCard>
           </div>
         </AnimatedContent>
       </section>
@@ -609,89 +727,100 @@ export default function ProfilPage() {
         </div>
       </section>
 
-      {/* 5. ASAL-USUL & SEJARAH PENDIRIAN */}
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+      {/* 5. ASAL-USUL & PERJALANAN SEJARAH KJWJA (DENGAN CAROUSEL & SHINYTEXT) */}
+      <section
+        id="sejarah-perjalanan"
+        className="mx-auto max-w-6xl scroll-mt-28 px-4 py-10 sm:px-6 sm:py-12"
+      >
         <AnimatedContent
           stagger={0.09}
           distance={32}
           duration={0.65}
           className="grid gap-8 lg:grid-cols-12 lg:items-center"
         >
-          <div className="space-y-4 lg:col-span-7">
+          {/* Narasi Asal-Usul */}
+          <div className="space-y-4 lg:col-span-6">
             <h2 className="text-2xl font-extrabold tracking-tight text-[#04202E] sm:text-3xl">
-              Asal-Usul &amp; <span className="text-[#1786B4]">Sejarah Pendirian</span>
+              Asal-Usul &amp;{" "}
+              <ShinyText
+                text="Perjalanan Sejarah"
+                color="#1786B4"
+                shineColor="#7DD3FC"
+                speed={3.2}
+                delay={1.5}
+              />
             </h2>
 
-            <div className="space-y-3.5 text-sm leading-relaxed text-[#2A0800]/85">
-              <div className="rounded-xl border border-neutral-200 bg-[#F8FAFC] p-4">
-                <h3 className="font-bold text-[#04202E]">
-                  Latar Belakang Gagasan
-                </h3>
-                <p className="mt-1">
-                  KJWJA lahir dari kepedulian penyuluh agama KUA Mantrijeron
-                  terhadap kemandirian ekonomi jamaah pengajian dan warga
-                  sekitar. Alih-alih hanya berdakwah lewat ceramah, dibentuklah
-                  wadah ekonomi konkret agar jamaah memiliki ekosistem usaha
-                  bersama yang amanah.
-                </p>
-              </div>
+            <p className="text-sm leading-relaxed text-[#2A0800]/85">
+              Gagasan pendirian{" "}
+              <strong>Koperasi Jasa Wisata Jogja Amanah (KJWJA) DI. Yogyakarta</strong>{" "}
+              bermula dari kepedulian{" "}
+              <strong>Komunitas Peduli Wisata Religi (KDWDK) DIY</strong> dalam
+              mengembangkan kawasan wisata religi di sekitar Masjid Pathok
+              Negoro Dongkelan serta maqbarah para ulama dan tokoh besar di
+              wilayah Yogyakarta dan Bantul.
+            </p>
+            <p className="text-sm leading-relaxed text-[#2A0800]/85">
+              Gagasan tersebut disambut baik dalam koordinasi bersama
+              Kemantren Mantrijeron Kota Yogyakarta pada akhir tahun 2022,
+              kemudian secara resmi berbadan hukum dan berdiri pada{" "}
+              <strong>19 Januari 2023</strong> melalui{" "}
+              <strong>Akta Notaris No. 06</strong>. Berlandaskan semangat gotong
+              royong jamaah, KJWJA hadir untuk mewujudkan kemandirian ekonomi
+              umat sekaligus membangun visi <strong>Lumbung Mataram</strong>.
+            </p>
 
-              <div className="rounded-xl border border-neutral-200 bg-[#F8FAFC] p-4">
-                <h3 className="font-bold text-[#04202E]">
-                  Modal Awal Swadaya
-                </h3>
-                <p className="mt-1">
-                  Koperasi ini dirintis dari nol dengan modal patungan/swadaya
-                  awal yang sangat sederhana, yakni sebesar{" "}
-                  <strong className="tabular-nums text-[#04202E]">
-                    <CountUp from={0} to={11} prefix="Rp" suffix=" juta" />
-                  </strong>{" "}
-                  dari pendiri dan para anggota.
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-neutral-200 bg-[#F8FAFC] p-4">
-                <h3 className="font-bold text-[#04202E]">
-                  Kemitraan Kantor Usaha
-                </h3>
-                <p className="mt-1">
-                  Seiring berjalannya aktivitas, KJWJA menjalin kerja sama (MoU)
-                  pemanfaatan gedung kantor dan pusat usaha bersama dengan tokoh
-                  masyarakat setempat (<strong>H. M. Said, ST</strong>) di Jl.
-                  Dongkelan No.{" "}
-                  <strong className="tabular-nums text-[#04202E]">
-                    <CountUp from={0} to={351} />
-                  </strong>{" "}
-                  sehingga memiliki sekretariat tetap untuk mengelola
-                  administrasi dan perdagangan.
-                </p>
+            {/* Navigasi cepat tonggak tahun */}
+            <div className="pt-2">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#04202E]/60">
+                Pilih Tonggak Waktu:
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {HISTORY_TIMELINE.map((item, idx) => {
+                  const isActive = idx === activeTimelineIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveTimelineIndex(idx)}
+                      className={`interactive-btn rounded-full px-3 py-1 text-xs font-bold ${
+                        isActive
+                          ? "bg-[#04202E] text-white"
+                          : "border border-neutral-200 bg-[#F8FAFC] text-[#04202E]/75 hover:border-[#1786B4] hover:text-[#1786B4]"
+                      }`}
+                    >
+                      {item.period.split("–")[0].trim()}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-[#F8FAFC] shadow-xs">
-              <img
-                src={HISTORY_PHOTO_SRC}
-                alt="Dokumentasi perintisan dan kegiatan awal KJWJA bersama penyuluh agama dan jamaah"
-                loading="lazy"
-                className="h-72 w-full object-cover object-center sm:h-80"
-              />
-              <div className="border-t border-neutral-200 bg-white px-5 py-3.5 text-xs text-[#2A0800]/75">
-                <p className="font-bold text-[#04202E]">
-                  Tonggak Perintisan KJWJA Yogyakarta
-                </p>
-                <p className="mt-0.5">
-                  Berawal dari swadaya jamaah majelis pengajian menuju koperasi
-                  multi-usaha yang berdaya guna.
-                </p>
-              </div>
-            </div>
+          {/* Linimasa Interaktif Menggunakan Carousel */}
+          <div className="lg:col-span-6">
+            <Carousel
+              items={timelineCarouselItems}
+              baseWidth="100%"
+              aspectRatio="auto"
+              gap={16}
+              radius={20}
+              frame={false}
+              bleed={false}
+              effect="scale"
+              indicator="counter"
+              arrows={true}
+              loop={true}
+              theme="light"
+              activeIndex={activeTimelineIndex}
+              onChange={(idx) => setActiveTimelineIndex(idx)}
+              className="mx-auto w-full max-w-lg lg:max-w-none"
+            />
           </div>
         </AnimatedContent>
       </section>
 
-      {/* 6. INISIATOR & PENGGERAK KJWJA (SPOTLIGHTCARD UNTUK PENDIRI + KARTU MITRA & PEMBINA) */}
+      {/* 6. INISIATOR & PENGGERAK KJWJA */}
       <section
         id="inisiator-nilai"
         className="scroll-mt-28 border-y border-neutral-200 bg-[#F8FAFC] py-10 sm:py-12"
@@ -730,7 +859,6 @@ export default function ProfilPage() {
                 className="flex h-full flex-col justify-between border border-neutral-200/90 bg-white"
               >
                 <div>
-                  {/* Baris Atas: Avatar Bulat + Tombol Panah */}
                   <div className="flex items-start justify-between gap-4">
                     <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#E1F2FA] bg-[#F8FAFC]">
                       <img
@@ -750,7 +878,6 @@ export default function ProfilPage() {
                     </button>
                   </div>
 
-                  {/* Nama & Peran */}
                   <div className="mt-5">
                     <h3 className="text-xl font-extrabold tracking-tight text-[#04202E]">
                       {FOUNDER_PROFILE.name}
@@ -760,7 +887,6 @@ export default function ProfilPage() {
                     </p>
                   </div>
 
-                  {/* Tag Pil */}
                   <div className="mt-4 flex flex-wrap gap-2">
                     {FOUNDER_PROFILE.tags.map((tag) => (
                       <span
@@ -772,7 +898,6 @@ export default function ProfilPage() {
                     ))}
                   </div>
 
-                  {/* Strip 3 Kolom Ringkasan */}
                   <div className="mt-6 grid grid-cols-3 gap-2 border-y border-neutral-100 py-4 text-center">
                     {FOUNDER_PROFILE.metrics.map((metric) => (
                       <div key={metric.label}>
@@ -787,7 +912,6 @@ export default function ProfilPage() {
                   </div>
                 </div>
 
-                {/* Baris Aksi Bawah */}
                 <div className="mt-6 flex items-center gap-2.5">
                   <button
                     type="button"
@@ -809,9 +933,8 @@ export default function ProfilPage() {
               </SpotlightCard>
             </div>
 
-            {/* Kolom Kanan (7 Kolom): Dua Kartu Pendukung dengan Tata Letak Berbeda */}
+            {/* Kolom Kanan (7 Kolom): Mitra Strategis & Pembina Instansi */}
             <div className="flex flex-col justify-between gap-6 lg:col-span-7">
-              {/* Kartu 2: Mitra Strategis Pusat Usaha (Editorial Horizontal) */}
               <article className="interactive-card overflow-hidden rounded-3xl border border-neutral-200 bg-white p-5 shadow-xs sm:p-6">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
                   <div className="h-40 w-full shrink-0 overflow-hidden rounded-2xl border border-neutral-200 bg-[#F8FAFC] sm:h-36 sm:w-44">
@@ -824,12 +947,10 @@ export default function ProfilPage() {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1786B4]">
-                        <PartnerIcon className="h-3.5 w-3.5" />
-                        {PARTNER_OFFICE.role}
-                      </span>
-                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1786B4]">
+                      <PartnerIcon className="h-3.5 w-3.5" />
+                      {PARTNER_OFFICE.role}
+                    </span>
 
                     <h3 className="mt-1.5 text-lg font-extrabold text-[#04202E] sm:text-xl">
                       {PARTNER_OFFICE.name}
@@ -876,7 +997,6 @@ export default function ProfilPage() {
                 </div>
               </article>
 
-              {/* Kartu 3: Jejaring Jamaah & Pembina Instansi (Kartu Gelap #04202E) */}
               <article className="interactive-card rounded-3xl bg-[#04202E] p-5 text-white shadow-xs sm:p-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                   <div className="min-w-0 flex-1">
@@ -1126,7 +1246,6 @@ export default function ProfilPage() {
             className="modal-panel-enter max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl sm:rounded-2xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Indikator Geser Bottom-Sheet Khusus Mobile */}
             <div
               aria-hidden="true"
               className="mx-auto mb-3.5 h-1.5 w-12 rounded-full bg-neutral-300 sm:hidden"
@@ -1175,7 +1294,6 @@ export default function ProfilPage() {
                 </div>
               )}
 
-              {/* Riwayat Pendidikan (Khusus Pendiri) */}
               {selectedInitiator.education && (
                 <div className="rounded-xl border border-neutral-200 bg-[#F8FAFC] p-4">
                   <h4 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-[#04202E]">
@@ -1195,7 +1313,6 @@ export default function ProfilPage() {
                 </div>
               )}
 
-              {/* Perjalanan Karier & Jabatan Organisasi (Khusus Pendiri) */}
               {selectedInitiator.careerAndRoles && (
                 <div>
                   <h4 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-[#04202E]">
@@ -1215,7 +1332,6 @@ export default function ProfilPage() {
                 </div>
               )}
 
-              {/* Kiprah Utama (Khusus Pendiri) */}
               {selectedInitiator.keyContributions && (
                 <div>
                   <h4 className="text-xs font-extrabold uppercase tracking-wide text-[#04202E]">
@@ -1237,7 +1353,6 @@ export default function ProfilPage() {
                 </div>
               )}
 
-              {/* Akun Media Sosial Dakwah & Edukasi (Khusus Pendiri) */}
               {selectedInitiator.socialAccounts && (
                 <div>
                   <h4 className="text-xs font-extrabold uppercase tracking-wide text-[#04202E]">

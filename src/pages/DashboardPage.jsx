@@ -206,7 +206,6 @@ export default function DashboardPage({
 
   const totalMobileServiceSlides = 1 + services.length;
 
-  // Memisahkan foto Galeri Aktivitas (1 utama + foto pendukung) dari Supabase atau fallback
   const { featuredActivity, secondaryActivities } = useMemo(() => {
     const aktivitasFromDb = galleryItems.filter(
       (item) => item.section === "aktivitas" && item.image
@@ -226,7 +225,6 @@ export default function DashboardPage({
     };
   }, [galleryItems]);
 
-  // Menyusun slide Dokumentasi Layanan & Sorotan Produk (otomatis dari Supabase)
   const highlightCarousels = useMemo(() => {
     const docFromDb = galleryItems.filter(
       (item) => item.section === "dokumentasi_layanan" && item.image
@@ -339,7 +337,7 @@ export default function DashboardPage({
             {prd.name} • {prd.priceLabel}
           </h3>
           <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/90 drop-shadow-xs">
-            {prd.shortDesc}
+            {prd.summary || prd.shortDesc}
           </p>
         </div>
       </div>
@@ -462,6 +460,7 @@ export default function DashboardPage({
               const productWaUrl = buildWhatsAppUrl(
                 `Halo Admin KJWJA, saya ingin memesan produk "${product.name}" (${product.category}).`
               );
+              const cardSummary = product.summary || product.shortDesc || "";
 
               return (
                 <article
@@ -506,7 +505,7 @@ export default function DashboardPage({
                     </h3>
 
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#2A0800]/75">
-                      {product.shortDesc}
+                      {cardSummary}
                     </p>
 
                     {product.isHealthProduct && (
@@ -537,7 +536,7 @@ export default function DashboardPage({
                           id: product.id,
                           title: product.name,
                           subtitle: product.category,
-                          description: product.shortDesc,
+                          description: cardSummary,
                           image: product.image,
                           priceOrBadge: product.priceLabel,
                         })
@@ -609,6 +608,7 @@ export default function DashboardPage({
                 const productWaUrl = buildWhatsAppUrl(
                   `Halo Admin KJWJA, saya ingin memesan produk "${product.name}" (${product.category}).`
                 );
+                const cardSummary = product.summary || product.shortDesc || "";
 
                 return (
                   <article
@@ -652,8 +652,8 @@ export default function DashboardPage({
                         {product.name}
                       </h3>
 
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#2A0800]/75">
-                        {product.shortDesc}
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#2A0800]/75">
+                        {cardSummary}
                       </p>
 
                       {product.isHealthProduct && (
@@ -684,7 +684,7 @@ export default function DashboardPage({
                             id: product.id,
                             title: product.name,
                             subtitle: product.category,
-                            description: product.shortDesc,
+                            description: cardSummary,
                             image: product.image,
                             priceOrBadge: product.priceLabel,
                           })
@@ -812,7 +812,7 @@ export default function DashboardPage({
                       </ul>
                     ) : (
                       <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-[#2A0800]/75">
-                        {service.shortDesc}
+                        {service.summary || service.shortDesc}
                       </p>
                     )}
                   </div>
@@ -835,7 +835,7 @@ export default function DashboardPage({
                           id: service.id,
                           title: service.title,
                           subtitle: service.category || "Biro Jasa Kendaraan",
-                          description: service.shortDesc,
+                          description: service.summary || service.shortDesc,
                           image: service.image,
                           priceOrBadge: `Kode: ${service.code}`,
                         })
@@ -918,7 +918,7 @@ export default function DashboardPage({
                     </ul>
                   ) : (
                     <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-[#2A0800]/75">
-                      {service.shortDesc}
+                      {service.summary || service.shortDesc}
                     </p>
                   )}
                 </div>
@@ -941,7 +941,7 @@ export default function DashboardPage({
                         id: service.id,
                         title: service.title,
                         subtitle: service.category || "Biro Jasa Kendaraan",
-                        description: service.shortDesc,
+                        description: service.summary || service.shortDesc,
                         image: service.image,
                         priceOrBadge: `Kode: ${service.code}`,
                       })

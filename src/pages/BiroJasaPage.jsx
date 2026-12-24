@@ -99,7 +99,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
       id: service.id,
       title: service.title,
       subtitle: service.category || "Administrasi Kendaraan",
-      description: service.shortDesc,
+      description: service.summary || service.shortDesc,
       image: service.image,
       priceOrBadge: `Kode: ${service.code}`,
     };
@@ -118,7 +118,8 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
       const matchQuery =
         !needle ||
         srv.title.toLowerCase().includes(needle) ||
-        srv.shortDesc.toLowerCase().includes(needle) ||
+        (srv.summary || "").toLowerCase().includes(needle) ||
+        (srv.shortDesc || "").toLowerCase().includes(needle) ||
         srv.code.toLowerCase().includes(needle) ||
         (srv.category || "").toLowerCase().includes(needle) ||
         (srv.variants || []).some((v) => v.toLowerCase().includes(needle));
@@ -268,6 +269,7 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
               const serviceWaUrl = buildWhatsAppUrl(
                 `Halo Admin KJWJA, saya ingin berkonsultasi mengenai layanan "${service.title}".`
               );
+              const cardSummary = service.summary || service.shortDesc || "";
 
               return (
                 <article
@@ -316,8 +318,8 @@ export default function BiroJasaPage({ onSelectService, onShareItem }) {
                         {service.title}
                       </h2>
 
-                      <p className="mt-2 text-xs leading-relaxed text-[#2A0800]/80 sm:text-sm">
-                        {service.shortDesc}
+                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#2A0800]/80 sm:text-sm">
+                        {cardSummary}
                       </p>
 
                       {/* Cakupan Layanan */}
