@@ -1,5 +1,15 @@
 import React, { useState } from "react";
-import { Menu, X, Search, MessageCircle } from "lucide-react";
+import {
+  CalendarDays,
+  Car,
+  Home,
+  Info,
+  Menu,
+  MessageCircle,
+  Package,
+  Search,
+  X,
+} from "lucide-react";
 import { buildWhatsAppUrl } from "../data/kjwjaData";
 import ShinyText from "./ShinyText";
 import PillNav from "./PillNav";
@@ -19,11 +29,16 @@ export default function Navbar({
     activePage === "biro-jasa" || activePage === "produk";
 
   const navItems = [
-    { id: "dashboard", label: "Beranda", href: "#dashboard" },
-    { id: "profil", label: "Tentang Kami", href: "#profil" },
-    { id: "biro-jasa", label: "Jasa", href: "#biro-jasa" },
-    { id: "produk", label: "Produk", href: "#produk" },
-    { id: "agenda", label: "Berita & Kegiatan", href: "#agenda" },
+    { id: "dashboard", label: "Beranda", href: "#dashboard", icon: Home },
+    { id: "profil", label: "Tentang Kami", href: "#profil", icon: Info },
+    { id: "biro-jasa", label: "Jasa", href: "#biro-jasa", icon: Car },
+    { id: "produk", label: "Produk", href: "#produk", icon: Package },
+    {
+      id: "agenda",
+      label: "Berita & Kegiatan",
+      href: "#agenda",
+      icon: CalendarDays,
+    },
   ];
 
   const handleSelectPage = (pageId) => {
@@ -177,7 +192,11 @@ export default function Navbar({
               onClick={() => setMobileOpen(!mobileOpen)}
               className="flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-200 text-[#04202E]"
             >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
             </button>
           </div>
         </div>
@@ -216,6 +235,42 @@ export default function Navbar({
           </div>
         )}
       </header>
+
+      {/* Bottom Navigation Bar khusus Mobile & Tablet */}
+      <nav
+        aria-label="Navigasi Bawah"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xs xl:hidden"
+      >
+        <div className="grid h-16 grid-cols-5 items-center px-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              activePage === item.id ||
+              (item.id === "produk" && activePage === "produk-detail") ||
+              (item.id === "biro-jasa" && activePage === "jasa-detail");
+            const shortLabel =
+              item.id === "profil"
+                ? "Tentang"
+                : item.id === "agenda"
+                ? "Berita"
+                : item.label;
+
+            return (
+              <button
+                key={`bottom-${item.id}`}
+                type="button"
+                onClick={() => handleSelectPage(item.id)}
+                className={`flex flex-col items-center justify-center gap-1 py-1 text-[11px] font-semibold transition-colors duration-150 ${
+                  isActive ? "text-[#1786B4]" : "text-[#04202E]/65"
+                }`}
+              >
+                <Icon className="h-5 w-5" />
+                <span className="truncate">{shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* Modal Pencarian Terpusat (Aktif di Jasa & Produk) */}
       <GlobalSearchModal
