@@ -37,9 +37,9 @@ export const KOPERASI_PROFILE = {
     },
     {
       id: "pillar-biro-jasa",
-      title: "Biro Jasa Administrasi Kendaraan",
+      title: "Biro Jasa & Layanan Masyarakat",
       description:
-        "Membantu pengurusan administrasi BPKB, perpanjangan STNK (R2 & R4), balik nama kendaraan dalam maupun luar daerah, serta konsultasi SIM.",
+        "Membantu berbagai pengurusan administrasi, layanan kendaraan, wisata, serta kebutuhan jasa lainnya bagi anggota dan masyarakat umum.",
     },
     {
       id: "pillar-ritel",
@@ -69,25 +69,25 @@ export const HERO_HIGHLIGHTS = [
   },
   {
     id: "hl-3",
-    title: "Biro Jasa Kendaraan",
+    title: "Biro Jasa & Layanan Umum",
     description:
-      "Pendampingan berkas Konsultasi & Pengurusan SIM serta Pengurusan STNK & BPKB (R2 & R4).",
+      "Pendampingan berbagai layanan jasa, pengurusan administrasi, dan kebutuhan masyarakat.",
   },
 ];
 
 export const SUMMARY_SERVICES = [
   {
-    id: "sum-sim",
-    label: "Konsultasi & Pengurusan SIM",
+    id: "sum-jasa",
+    label: "Biro Jasa & Administrasi",
     value: "Tersedia",
-    subtext: "Informasi Syarat, Jadwal & Administrasi",
+    subtext: "Berbagai Layanan Jasa & Pendampingan",
     targetPage: "biro-jasa",
   },
   {
-    id: "sum-stnk",
-    label: "Pengurusan STNK & BPKB",
-    value: "R2 & R4",
-    subtext: "Pajak Tahunan, 5 Tahunan & BPKB",
+    id: "sum-wisata",
+    label: "Wisata Religi & Ziarah",
+    value: "Terjadwal",
+    subtext: "Ziarah Walisanga & Wisata Edukasi",
     targetPage: "biro-jasa",
   },
   {
@@ -109,6 +109,8 @@ export const SUMMARY_SERVICES = [
 export const SERVICE_CATEGORIES = [
   "Semua",
   "Administrasi Kendaraan",
+  "Wisata & Ziarah",
+  "Layanan Umum",
 ];
 
 export const VEHICLE_SERVICES = [];
@@ -130,15 +132,13 @@ export const GALLERY_HIGHLIGHTS = [];
 export const QUICK_ACCESS_LINKS = [
   {
     id: "qa-1",
-    label: "Pengurusan SIM",
+    label: "Semua Layanan Jasa",
     targetPage: "biro-jasa",
-    serviceId: "srv-sim",
   },
   {
     id: "qa-2",
-    label: "STNK & BPKB (R2 & R4)",
+    label: "Wisata & Ziarah",
     targetPage: "biro-jasa",
-    serviceId: "srv-stnk",
   },
   {
     id: "qa-3",
@@ -185,10 +185,10 @@ export const ANNOUNCEMENTS = [
   {
     id: "ann-3",
     date: "Layanan Aktif",
-    category: "Biro Jasa Kendaraan",
-    title: "Konsultasi & Pengurusan SIM serta STNK & BPKB (R2 & R4)",
+    category: "Biro Jasa KJWJA",
+    title: "Layanan Biro Jasa & Administrasi Koperasi",
     summary:
-      "Masyarakat dapat menghubungi WhatsApp Admin untuk konsultasi syarat dan pengurusan SIM maupun STNK & BPKB roda dua dan roda empat.",
+      "Masyarakat dapat menghubungi WhatsApp Admin untuk berkonsultasi mengenai berbagai layanan jasa yang tersedia di KJWJA.",
   },
 ];
 

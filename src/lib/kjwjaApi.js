@@ -125,6 +125,8 @@ export async function fetchProducts() {
       discountPercent,
       bulkTiers: normalizeBulkTiers(row.bulk_tiers),
       isSoldOut,
+      isPinned: Boolean(row.is_pinned),
+      createdAt: row.created_at || "",
       stockStatus: isSoldOut ? "Habis Terjual" : row.stock_status,
       summary: row.summary || "",
       shortDesc: row.short_desc || "",

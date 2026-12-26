@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FileCheck2,
+  Image as ImageIcon,
   MessageCircle,
   Package,
   CalendarDays,
@@ -30,40 +31,89 @@ import AnimatedContent from "../components/AnimatedContent";
 import ShareItemModal from "../components/ShareItemModal";
 
 const VISIBLE_PRODUCT_COUNT = 3;
+const MAX_HIGHLIGHT_PRODUCTS = 7;
 
 const DEFAULT_ACTIVITY_FEATURED = {
   id: "default-activity-main",
-  title: "Kegiatan Pelayanan & Produksi KJWJA DIY",
-  caption: "Dokumentasi Utama",
-  image: "/dokumentasi/fotoberita1.webp",
+  title: "Dokumentasi Utama KJWJA",
+  caption: "Unggah foto melalui Dashboard Admin",
+  image: "",
 };
 
 const DEFAULT_ACTIVITY_ITEMS = [
   {
     id: "default-act-1",
-    title: "Unit Biro Jasa SIM",
-    caption: "Dokumentasi Unit Biro Jasa SIM KJWJA",
-    image: "/LayananJasa/layananjasasim.webp",
+    title: "Aktivitas 1",
+    caption: "Unggah lewat Admin KJWJA",
+    image: "",
   },
   {
     id: "default-act-2",
-    title: "Unit STNK & BPKB",
-    caption: "Dokumentasi Unit Layanan STNK dan BPKB KJWJA",
-    image: "/dokumentasi/layananadministrasistnk.webp",
+    title: "Aktivitas 2",
+    caption: "Unggah lewat Admin KJWJA",
+    image: "",
   },
   {
     id: "default-act-3",
-    title: "Produksi Pangan",
-    caption: "Dokumentasi Produksi Pangan dan Sembako KJWJA",
-    image: "/dokumentasi/sembako.webp",
+    title: "Aktivitas 3",
+    caption: "Unggah lewat Admin KJWJA",
+    image: "",
   },
   {
     id: "default-act-4",
-    title: "Produk Kesehatan",
-    caption: "Dokumentasi Produk Kesehatan British Propolis KJWJA",
-    image: "/Produk/bpred.webp",
+    title: "Aktivitas 4",
+    caption: "Unggah lewat Admin KJWJA",
+    image: "",
   },
 ];
+
+function getSortTimestamp(item) {
+  const raw =
+    item?.createdAt ||
+    item?.created_at ||
+    item?.updatedAt ||
+    item?.updated_at ||
+    "";
+  const parsed = Date.parse(raw);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function SmartGalleryImage({
+  src,
+  alt,
+  placeholderLabel = "Placeholder Foto",
+  className = "h-full w-full object-cover object-center",
+}) {
+  const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
+
+  if (!src || hasError) {
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0A3044] to-[#04202E] px-4 text-center text-white/75">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10">
+          <ImageIcon className="h-5 w-5 text-[#4FB3DA]" />
+        </div>
+        <span className="mt-2 text-xs font-medium text-white/70">
+          {placeholderLabel}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      draggable={false}
+      onError={() => setHasError(true)}
+      className={className}
+    />
+  );
+}
 
 export default function DashboardPage({
   onNavigate,
@@ -152,7 +202,9 @@ export default function DashboardPage({
     const el = containerRef.current;
     if (!el || totalCount <= 1) return;
     const firstCard = el.firstElementChild;
-    const stepWidth = firstCard ? firstCard.offsetWidth + 16 : el.clientWidth * 0.84;
+    const stepWidth = firstCard
+      ? firstCard.offsetWidth + 16
+      : el.clientWidth * 0.84;
     if (stepWidth <= 0) return;
     const nextIdx = Math.min(
       totalCount - 1,
@@ -165,7 +217,9 @@ export default function DashboardPage({
     const el = containerRef.current;
     if (!el) return;
     const firstCard = el.firstElementChild;
-    const stepWidth = firstCard ? firstCard.offsetWidth + 16 : el.clientWidth * 0.84;
+    const stepWidth = firstCard
+      ? firstCard.offsetWidth + 16
+      : el.clientWidth * 0.84;
     el.scrollTo({
       left: index * stepWidth,
       behavior: "smooth",
@@ -201,7 +255,7 @@ export default function DashboardPage({
   );
 
   const adminWaUrl = buildWhatsAppUrl(
-    "Halo Admin KJWJA Koperasi Indonesia, saya ingin menanyakan layanan biro jasa kendaraan atau produk koperasi."
+    "Halo Admin KJWJA Koperasi Indonesia, saya ingin menanyakan layanan biro jasa atau produk koperasi."
   );
 
   const totalMobileServiceSlides = 1 + services.length;
@@ -236,11 +290,10 @@ export default function DashboardPage({
               key={`gal-doc-${item.id}`}
               className="relative h-full w-full overflow-hidden rounded-2xl border border-neutral-200 bg-[#04202E] text-white"
             >
-              <img
+              <SmartGalleryImage
                 src={item.image}
                 alt={item.title}
-                draggable={false}
-                className="h-full w-full object-cover object-center"
+                placeholderLabel="Foto Dokumentasi"
               />
               <div
                 aria-hidden="true"
@@ -260,14 +313,13 @@ export default function DashboardPage({
           ))
         : [
             <div
-              key="gal-srv-utama"
+              key="gal-srv-placeholder"
               className="relative h-full w-full overflow-hidden rounded-2xl border border-neutral-200 bg-[#04202E] text-white"
             >
-              <img
-                src="/LayananJasa/dokumentasilayananjasa.webp"
+              <SmartGalleryImage
+                src=""
                 alt="Dokumentasi Layanan KJWJA"
-                draggable={false}
-                className="h-full w-full object-cover object-center"
+                placeholderLabel="Placeholder Foto Dokumentasi"
               />
               <div
                 aria-hidden="true"
@@ -278,49 +330,40 @@ export default function DashboardPage({
                   Dokumentasi Layanan KJWJA
                 </h3>
                 <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/90 drop-shadow-xs">
-                  Pendampingan administrasi kendaraan dan layanan masyarakat KJWJA DIY.
-                </p>
-              </div>
-            </div>,
-            <div
-              key="gal-srv-sim"
-              className="relative h-full w-full overflow-hidden rounded-2xl border border-neutral-200 bg-[#04202E] text-white"
-            >
-              <img
-                src="/LayananJasa/layananjasasim.webp"
-                alt="Konsultasi & Pengurusan SIM"
-                draggable={false}
-                className="h-full w-full object-cover object-center"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#04202E]/90 via-[#04202E]/35 to-transparent"
-              />
-              <div className="absolute inset-x-0 bottom-0 p-5">
-                <h3 className="text-base font-bold text-white drop-shadow-xs">
-                  Konsultasi &amp; Pengurusan SIM
-                </h3>
-                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-white/90 drop-shadow-xs">
-                  Pendampingan informasi persyaratan, jadwal layanan, dan alur administrasi pengurusan Surat Izin Mengemudi.
+                  Unggah foto dokumentasi layanan melalui Dashboard Admin KJWJA.
                 </p>
               </div>
             </div>,
           ];
 
     const productsWithImages = products.filter((prd) => Boolean(prd.image));
-    const productSlides = (
-      productsWithImages.length > 0 ? productsWithImages : products
-    ).map((prd) => (
+    const candidateProducts =
+      productsWithImages.length > 0 ? productsWithImages : products;
+
+    const highlightedProducts = [...candidateProducts]
+      .sort((a, b) => {
+        const aPinned = Boolean(a.isPinned || a.is_pinned);
+        const bPinned = Boolean(b.isPinned || b.is_pinned);
+        if (aPinned !== bPinned) return aPinned ? -1 : 1;
+
+        const aTime = getSortTimestamp(a);
+        const bTime = getSortTimestamp(b);
+        if (aTime !== bTime) return bTime - aTime;
+
+        return 0;
+      })
+      .slice(0, MAX_HIGHLIGHT_PRODUCTS);
+
+    const productSlides = highlightedProducts.map((prd) => (
       <div
         key={`gal-${prd.id}`}
         className="relative h-full w-full overflow-hidden rounded-2xl border border-neutral-200 bg-[#04202E] text-white"
       >
         {prd.image ? (
-          <img
+          <SmartGalleryImage
             src={prd.image}
             alt={prd.name}
-            draggable={false}
-            className="h-full w-full object-cover object-center"
+            placeholderLabel={`Placeholder ${prd.name}`}
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-[#0F5E83]/35 text-center">
@@ -385,7 +428,9 @@ export default function DashboardPage({
                 KJWJA Koperasi Indonesia
               </p>
               <h1 className="hero-stagger-item mt-1.5 text-base font-bold leading-snug tracking-tight text-white sm:text-lg md:mt-2 md:text-xl md:drop-shadow-xs lg:text-[22px]">
-                Koperasi yang berbasis di wilayah Yogyakarta dengan fokus pada wisata religi dan ziarah, disertai perdagangan bersama dan program ekonomi masyarakat.
+                Koperasi yang berbasis di wilayah Yogyakarta dengan fokus pada
+                wisata religi dan ziarah, disertai perdagangan bersama dan
+                program ekonomi masyarakat.
               </h1>
               <div className="hero-stagger-item mt-4 md:mt-5">
                 <button
@@ -408,7 +453,8 @@ export default function DashboardPage({
                 INFO LAYANAN
               </span>
               <span className="font-medium leading-relaxed text-[#04202E]">
-                Konsultasi dokumen biro jasa kendaraan dan pemesanan produk koperasi dilayani langsung melalui WhatsApp Admin.
+                Konsultasi berbagai layanan biro jasa dan pemesanan produk
+                koperasi dilayani langsung melalui WhatsApp Admin.
               </span>
             </div>
             <span className="font-semibold text-[#0F5E83]">
@@ -426,7 +472,8 @@ export default function DashboardPage({
               KATALOG <span className="text-[#1786B4]">PRODUK KOPERASI</span>
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[#2A0800]/75 sm:text-sm">
-              Produk buatan unit usaha KJWJA lintas kategori. Klik pesan untuk terhubung ke WhatsApp Admin.
+              Produk buatan unit usaha KJWJA lintas kategori. Klik pesan untuk
+              terhubung ke WhatsApp Admin.
             </p>
           </div>
 
@@ -735,16 +782,17 @@ export default function DashboardPage({
         </div>
       </section>
 
-      {/* 3. BIRO JASA PENGURUSAN KENDARAAN */}
+      {/* 3. BIRO JASA & LAYANAN */}
       <section className="border-y border-neutral-200 bg-[#F8FAFC] py-10 sm:py-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-extrabold tracking-tight text-[#04202E] sm:text-2xl">
-                BIRO JASA <span className="text-[#1786B4]">KENDARAAN</span>
+                BIRO JASA <span className="text-[#1786B4]">&amp; LAYANAN</span>
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[#2A0800]/75 sm:text-sm">
-                Layanan Konsultasi &amp; Pengurusan SIM serta Pengurusan STNK &amp; BPKB (R2 &amp; R4).
+                Berbagai layanan jasa, pengurusan administrasi, wisata, dan
+                pendampingan masyarakat dari KJWJA.
               </p>
             </div>
             <button
@@ -774,10 +822,11 @@ export default function DashboardPage({
                 <div>
                   <FileCheck2 className="h-8 w-8 text-[#4FB3DA]" />
                   <h3 className="mt-4 text-lg font-extrabold leading-snug">
-                    Cek Syarat Berkas Sebelum Pengajuan
+                    Cek Syarat &amp; Alur Sebelum Pengajuan
                   </h3>
                   <p className="mt-2 text-xs leading-relaxed text-white/80">
-                    Pastikan dokumen kendaraan Anda lengkap agar proses pengurusan SIM maupun STNK &amp; BPKB (R2 &amp; R4) berjalan lancar.
+                    Konsultasikan kebutuhan dan persyaratan Anda terlebih dahulu
+                    agar proses setiap layanan berjalan lancar.
                   </p>
                 </div>
                 <a
@@ -786,7 +835,7 @@ export default function DashboardPage({
                   rel="noopener noreferrer"
                   className="interactive-btn mt-5 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1786B4] px-4 py-2.5 text-xs font-semibold text-white active:bg-[#0F5E83]"
                 >
-                  Konsultasi Berkas
+                  Konsultasi Layanan
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
@@ -834,7 +883,7 @@ export default function DashboardPage({
                           type: "jasa",
                           id: service.id,
                           title: service.title,
-                          subtitle: service.category || "Biro Jasa Kendaraan",
+                          subtitle: service.category || "Biro Jasa & Layanan",
                           description: service.summary || service.shortDesc,
                           image: service.image,
                           priceOrBadge: `Kode: ${service.code}`,
@@ -880,10 +929,11 @@ export default function DashboardPage({
               <div>
                 <FileCheck2 className="h-8 w-8 text-[#4FB3DA]" />
                 <h3 className="mt-4 text-lg font-extrabold leading-snug">
-                  Cek Syarat Berkas Sebelum Pengajuan
+                  Cek Syarat &amp; Alur Sebelum Pengajuan
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-white/80">
-                  Pastikan dokumen kendaraan Anda lengkap agar proses pengurusan SIM maupun STNK &amp; BPKB (R2 &amp; R4) berjalan lancar.
+                  Konsultasikan kebutuhan dan persyaratan Anda terlebih dahulu
+                  agar proses setiap layanan berjalan lancar.
                 </p>
               </div>
               <a
@@ -892,7 +942,7 @@ export default function DashboardPage({
                 rel="noopener noreferrer"
                 className="interactive-btn mt-5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1786B4] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0F5E83]"
               >
-                Konsultasi Berkas
+                Konsultasi Layanan
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
@@ -940,7 +990,7 @@ export default function DashboardPage({
                         type: "jasa",
                         id: service.id,
                         title: service.title,
-                        subtitle: service.category || "Biro Jasa Kendaraan",
+                        subtitle: service.category || "Biro Jasa & Layanan",
                         description: service.summary || service.shortDesc,
                         image: service.image,
                         priceOrBadge: `Kode: ${service.code}`,
@@ -998,7 +1048,8 @@ export default function DashboardPage({
       {/* 5. AKSES CEPAT LAYANAN & KATEGORI */}
       <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <h2 className="text-left text-lg font-extrabold tracking-tight text-[#04202E] sm:text-center sm:text-xl">
-          AKSES CEPAT <span className="text-[#1786B4]">LAYANAN &amp; KATEGORI</span>
+          AKSES CEPAT{" "}
+          <span className="text-[#1786B4]">LAYANAN &amp; KATEGORI</span>
         </h2>
 
         <div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:hidden [&::-webkit-scrollbar]:hidden">
@@ -1018,7 +1069,7 @@ export default function DashboardPage({
               className="interactive-card interactive-btn flex w-[124px] shrink-0 snap-start flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-white px-3 py-4 text-center shadow-xs active:border-[#1786B4]"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E1F2FA] text-[#0F5E83]">
-                {link.serviceId ? (
+                {link.targetPage === "biro-jasa" ? (
                   <Car className="h-4 w-4" />
                 ) : (
                   <Package className="h-4 w-4" />
@@ -1053,7 +1104,7 @@ export default function DashboardPage({
               className="interactive-card interactive-btn flex flex-col items-center justify-center rounded-xl border border-neutral-200 bg-white px-3 py-4 text-center hover:border-[#1786B4] hover:bg-[#F8FAFC]"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E1F2FA] text-[#0F5E83]">
-                {link.serviceId ? (
+                {link.targetPage === "biro-jasa" ? (
                   <Car className="h-4 w-4" />
                 ) : (
                   <Package className="h-4 w-4" />
@@ -1081,12 +1132,10 @@ export default function DashboardPage({
             </h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-12">
               <div className="relative min-h-56 overflow-hidden rounded-2xl border border-neutral-200 bg-[#04202E] text-white sm:col-span-6 sm:min-h-64">
-                <img
+                <SmartGalleryImage
                   src={featuredActivity.image}
                   alt={featuredActivity.title}
-                  loading="lazy"
-                  draggable={false}
-                  className="h-full w-full object-cover object-center"
+                  placeholderLabel="Placeholder Dokumentasi Utama"
                 />
                 <div
                   aria-hidden="true"
@@ -1108,12 +1157,10 @@ export default function DashboardPage({
                     key={slot.id}
                     className="relative h-36 w-[44vw] max-w-[176px] shrink-0 snap-start overflow-hidden rounded-xl border border-neutral-200 bg-[#04202E] sm:w-auto sm:max-w-none"
                   >
-                    <img
+                    <SmartGalleryImage
                       src={slot.image}
                       alt={slot.caption || slot.title}
-                      loading="lazy"
-                      draggable={false}
-                      className="h-full w-full object-cover object-center"
+                      placeholderLabel="Placeholder Foto"
                     />
                     <div
                       aria-hidden="true"

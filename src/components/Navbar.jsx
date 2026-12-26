@@ -5,15 +5,14 @@ import {
   Home,
   Info,
   Menu,
-  MessageCircle,
   Package,
   Search,
   X,
 } from "lucide-react";
-import { buildWhatsAppUrl } from "../data/kjwjaData";
 import ShinyText from "./ShinyText";
 import PillNav from "./PillNav";
 import GlobalSearchModal from "./GlobalSearchModal";
+import NotificationBell from "./NotificationBell";
 
 export default function Navbar({
   activePage,
@@ -69,10 +68,6 @@ export default function Navbar({
     setMobileOpen(false);
     setSearchOpen(true);
   };
-
-  const adminWaLink = buildWhatsAppUrl(
-    "Halo Admin KJWJA Koperasi Indonesia, saya ingin berkonsultasi mengenai layanan / produk koperasi."
-  );
 
   return (
     <>
@@ -166,15 +161,11 @@ export default function Navbar({
               </button>
             )}
 
-            <a
-              href={adminWaLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#1786B4] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0F5E83]"
-            >
-              <MessageCircle className="h-4 w-4" />
-              Hubungi Admin
-            </a>
+            <NotificationBell
+              onNavigate={handleSelectPage}
+              onSelectProduct={onSelectProduct}
+              onSelectService={onSelectService}
+            />
           </div>
 
           {/* Tombol Menu Mobile & Tablet */}
@@ -193,6 +184,13 @@ export default function Navbar({
                 <Search className="h-4 w-4" />
               </button>
             )}
+
+            <NotificationBell
+              onNavigate={handleSelectPage}
+              onSelectProduct={onSelectProduct}
+              onSelectService={onSelectService}
+            />
+
             <button
               type="button"
               aria-label="Buka menu navigasi"
@@ -229,15 +227,6 @@ export default function Navbar({
                   </button>
                 );
               })}
-              <a
-                href={adminWaLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-[#1786B4] px-4 py-2.5 text-sm font-semibold text-white"
-              >
-                <MessageCircle className="h-4 w-4" />
-                Hubungi Admin via WhatsApp
-              </a>
             </div>
           </div>
         )}

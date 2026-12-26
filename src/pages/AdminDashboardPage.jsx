@@ -14,6 +14,7 @@ import {
   Megaphone,
   Package,
   Pencil,
+  Pin,
   Plus,
   RefreshCw,
   Star,
@@ -50,6 +51,7 @@ const SECTIONS = [
       { name: "price_label", label: "Label Harga Tampil", required: true, placeholder: "Otomatis atau isi manual, misal: Rp 75.000" },
       { name: "pricing_config", label: "Harga, Diskon & Paket Bertingkat", type: "pricing_config" },
       { name: "stock_status", label: "Status Stok", required: true, placeholder: "Tersedia / Terbatas" },
+      { name: "is_pinned", label: "Pin ke Sorotan Beranda (Tetap tampil meski ada produk baru)", type: "checkbox" },
       { name: "is_sold_out", label: "Tandai Produk Habis Terjual (Foto redup & tombol beli nonaktif)", type: "checkbox" },
       {
         name: "summary",
@@ -551,6 +553,38 @@ export default function AdminDashboardPage({
     setActiveSlideIndex((prev) =>
       currentImages.length === 0 ? 0 : Math.min(prev, currentImages.length - 1)
     );
+  };
+
+  const handleTogglePin = async (item) => {
+    if (!supabase) return;
+    const nextPinned = !Boolean(item.is_pinned);
+    const label = item.name || item.title || item.id;
+
+    setStatusMessage(null);
+    const { error } = await supabase
+      .from(activeSection.table)
+      .update({ is_pinned: nextPinned })
+      .eq("id", item.id);
+
+    if (error) {
+      setStatusMessage({
+        type: "error",
+        text: `Gagal mengubah status pin "${label}": ${error.message}`,
+      });
+      return;
+    }
+
+    setItems((prev) =>
+      prev.map((row) =>
+        row.id === item.id ? { ...row, is_pinned: nextPinned } : row
+      )
+    );
+    setStatusMessage({
+      type: "success",
+      text: nextPinned
+        ? `"${label}" dipin ke Sorotan Beranda.`
+        : `Pin "${label}" dilepas dari Sorotan Beranda.`,
+    });
   };
 
   const handleSave = async (event) => {
@@ -1383,6 +1417,7 @@ export default function AdminDashboardPage({
                       : item.image
                       ? 1
                       : 0;
+                    const isPinned = Boolean(item.is_pinned);
 
                     return (
                       <div
@@ -1413,6 +1448,12 @@ export default function AdminDashboardPage({
                               {item.category && (
                                 <span className="rounded bg-[#E1F2FA] px-2 py-0.5 font-bold text-[#0F5E83]">
                                   {item.category}
+                                </span>
+                              )}
+                              {activeSection.key === "products" && isPinned && (
+                                <span className="inline-flex items-center gap-1 rounded bg-[#1786B4] px-2 py-0.5 font-bold text-white">
+                                  <Pin className="h-3 w-3" />
+                                  Dipin di Sorotan
                                 </span>
                               )}
                               {meta && (
@@ -1446,6 +1487,21 @@ export default function AdminDashboardPage({
                         </div>
 
                         <div className="flex shrink-0 items-center gap-2">
+                          {activeSection.key === "products" && (
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePin(item)}
+                              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors duration-150 ${
+                                isPinned
+                                  ? "border-[#1786B4] bg-[#E1F2FA] text-[#0F5E83] hover:bg-[#1786B4] hover:text-white"
+                                  : "border-neutral-300 bg-white text-[#04202E] hover:border-[#1786B4] hover:text-[#1786B4]"
+                              }`}
+                            >
+                              <Pin className="h-3.5 w-3.5" />
+                              {isPinned ? "Lepas Pin" : "Pin"}
+                            </button>
+                          )}
+
                           <button
                             type="button"
                             onClick={() => handleOpenEdit(item)}
