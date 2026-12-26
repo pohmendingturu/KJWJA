@@ -209,8 +209,9 @@ export default function NotificationBell({
     try {
       const res = await subscribeToWebPush();
       setPushStatus(res.message);
-    } catch {
-      setPushStatus("Gagal mengaktifkan notifikasi.");
+    } catch (err) {
+      const detail = err?.message ? ` (${err.message})` : "";
+      setPushStatus(`Gagal mengaktifkan notifikasi${detail}`);
     }
   };
 
