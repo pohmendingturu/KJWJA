@@ -41,6 +41,13 @@ export default function Navbar({
     },
   ];
 
+  // PillNav hanya menerima id, label, dan href (tanpa properti icon)
+  const pillNavItems = navItems.map(({ id, label, href }) => ({
+    id,
+    label,
+    href,
+  }));
+
   const handleSelectPage = (pageId) => {
     setMobileOpen(false);
     setSearchOpen(false);
@@ -112,10 +119,10 @@ export default function Navbar({
             </span>
           </button>
 
-          {/* Menu Navigasi Desktop dengan PillNav (Tanpa Logo) */}
+          {/* Menu Navigasi Desktop dengan PillNav (Tanpa Logo & Tanpa Icon) */}
           <div className="hidden items-center xl:flex">
             <PillNav
-              items={navItems}
+              items={pillNavItems}
               activeHref={`#${activePage}`}
               onItemClick={handlePillNavClick}
               theme="light"
