@@ -435,10 +435,10 @@ export default function DashboardPage({
               <div className="hero-stagger-item mt-4 md:mt-5">
                 <button
                   type="button"
-                  onClick={() => onNavigate("biro-jasa")}
+                  onClick={() => onNavigate("profil", "syarat-anggota")}
                   className="interactive-btn inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-[#04202E] shadow-sm hover:bg-[#E1F2FA] sm:rounded-lg sm:text-sm"
                 >
-                  Jelajahi Layanan KJWJA
+                  Gabung ke KJWJA
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
@@ -457,9 +457,6 @@ export default function DashboardPage({
                 koperasi dilayani langsung melalui WhatsApp Admin.
               </span>
             </div>
-            <span className="font-semibold text-[#0F5E83]">
-              [Placeholder Jam Layanan Kantor]
-            </span>
           </div>
         </div>
       </section>

@@ -22,9 +22,18 @@ import {
   Tag,
   Trash2,
   Upload,
+  Users,
+  X,
 } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
-import { uploadKjwjaAudio, uploadKjwjaImage } from "../lib/kjwjaApi";
+import {
+  fetchMemberRegistrations,
+  getKtpSignedUrl,
+  updateMemberRegistrationStatus,
+  uploadKjwjaAudio,
+  uploadKjwjaImage,
+} from "../lib/kjwjaApi";
+import AdminRegistrationsBento from "../components/AdminRegistrationsBento";
 
 const MAX_PRODUCT_IMAGES = 11;
 
@@ -80,6 +89,14 @@ const SECTIONS = [
       { name: "is_health_product", label: "Produk Kesehatan / Herbal (BPOM)", type: "checkbox" },
       { name: "compliance_note", label: "Catatan Izin Edar / Kepatuhan", placeholder: "Opsional, misal: Terdaftar BPOM & Halal" },
     ],
+  },
+  {
+    key: "registrations",
+    label: "Pendaftar Anggota",
+    table: "member_registrations",
+    icon: Users,
+    isCustomView: true,
+    fields: [],
   },
   {
     key: "services",
@@ -263,10 +280,34 @@ export default function AdminDashboardPage({
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [imageUrlDraft, setImageUrlDraft] = useState("");
 
+  // State khusus tab Pendaftar Anggota
+  const [registrations, setRegistrations] = useState([]);
+  const [regLoading, setRegLoading] = useState(false);
+  const [updatingRegId, setUpdatingRegId] = useState(null);
+  const [ktpPreviewUrl, setKtpPreviewUrl] = useState("");
+
   const activeSection =
     SECTIONS.find((sec) => sec.key === activeKey) || SECTIONS[0];
 
   const fetchItems = useCallback(async () => {
+    if (activeSection.key === "registrations") {
+      setRegLoading(true);
+      setStatusMessage(null);
+      try {
+        const data = await fetchMemberRegistrations();
+        setRegistrations(data);
+      } catch (err) {
+        setStatusMessage({
+          type: "error",
+          text: err?.message || "Gagal memuat data pendaftar anggota.",
+        });
+        setRegistrations([]);
+      } finally {
+        setRegLoading(false);
+      }
+      return;
+    }
+
     if (!supabase) return;
     setLoading(true);
     setStatusMessage(null);
@@ -287,11 +328,49 @@ export default function AdminDashboardPage({
     }
 
     setLoading(false);
-  }, [activeSection.table, activeSection.label]);
+  }, [activeSection.key, activeSection.table, activeSection.label]);
 
   useEffect(() => {
     fetchItems();
   }, [fetchItems]);
+
+  const handleUpdateRegistrationStatus = async (id, nextStatus) => {
+    setUpdatingRegId(id);
+    setStatusMessage(null);
+    try {
+      const updated = await updateMemberRegistrationStatus(id, nextStatus);
+      setRegistrations((prev) =>
+        prev.map((row) => (row.id === id ? { ...row, ...updated } : row))
+      );
+      setStatusMessage({
+        type: "success",
+        text:
+          nextStatus === "approved"
+            ? "Pendaftar berhasil diterima."
+            : "Pendaftar berhasil ditolak.",
+      });
+    } catch (err) {
+      setStatusMessage({
+        type: "error",
+        text: err?.message || "Gagal memperbarui status pendaftar.",
+      });
+    } finally {
+      setUpdatingRegId(null);
+    }
+  };
+
+  const handleViewKtp = async (ktpPath) => {
+    setStatusMessage(null);
+    try {
+      const signedUrl = await getKtpSignedUrl(ktpPath, 300);
+      setKtpPreviewUrl(signedUrl);
+    } catch (err) {
+      setStatusMessage({
+        type: "error",
+        text: err?.message || "Gagal membuka foto KTP.",
+      });
+    }
+  };
 
   const handleOpenCreate = () => {
     setEditingItem(null);
@@ -1334,7 +1413,7 @@ export default function AdminDashboardPage({
           </div>
         )}
 
-        {editorOpen ? (
+        {editorOpen && !activeSection.isCustomView ? (
           <section
             aria-label={`Form ${editingItem ? "Edit" : "Tambah"} ${activeSection.label}`}
           >
@@ -1416,7 +1495,10 @@ export default function AdminDashboardPage({
                   <button
                     key={section.key}
                     type="button"
-                    onClick={() => setActiveKey(section.key)}
+                    onClick={() => {
+                      setActiveKey(section.key);
+                      setEditorOpen(false);
+                    }}
                     className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors duration-150 ${
                       isActive
                         ? "bg-[#1786B4] text-white"
@@ -1430,216 +1512,268 @@ export default function AdminDashboardPage({
               })}
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-extrabold text-[#04202E]">
-                  Kelola {activeSection.label}
-                </h2>
-                <p className="mt-0.5 text-xs text-[#04202E]/65">
-                  Total data tersimpan:{" "}
-                  <strong className="tabular-nums text-[#04202E]">
-                    {items.length}
-                  </strong>
-                </p>
+            {activeSection.key === "registrations" ? (
+              <div className="mt-6">
+                <AdminRegistrationsBento
+                  registrations={registrations}
+                  loading={regLoading}
+                  updatingId={updatingRegId}
+                  onRefresh={fetchItems}
+                  onUpdateStatus={handleUpdateRegistrationStatus}
+                  onViewKtp={handleViewKtp}
+                />
               </div>
+            ) : (
+              <>
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-extrabold text-[#04202E]">
+                      Kelola {activeSection.label}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#04202E]/65">
+                      Total data tersimpan:{" "}
+                      <strong className="tabular-nums text-[#04202E]">
+                        {items.length}
+                      </strong>
+                    </p>
+                  </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={fetchItems}
-                  disabled={loading}
-                  aria-label="Muat ulang data"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-bold text-[#04202E] transition-colors duration-150 hover:bg-[#F8FAFC] disabled:opacity-60"
-                >
-                  <RefreshCw
-                    className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
-                  />
-                  Refresh
-                </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={fetchItems}
+                      disabled={loading}
+                      aria-label="Muat ulang data"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-bold text-[#04202E] transition-colors duration-150 hover:bg-[#F8FAFC] disabled:opacity-60"
+                    >
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+                      />
+                      Refresh
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={handleOpenCreate}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1786B4] px-4 py-2.5 text-xs font-bold text-white transition-colors duration-150 hover:bg-[#0F5E83]"
-                >
-                  <Plus className="h-4 w-4" />
-                  Tambah Baru
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-5 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
-              {loading ? (
-                <div className="px-6 py-12 text-center text-sm font-medium text-[#04202E]/65">
-                  Memuat data dari Supabase...
+                    <button
+                      type="button"
+                      onClick={handleOpenCreate}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#1786B4] px-4 py-2.5 text-xs font-bold text-white transition-colors duration-150 hover:bg-[#0F5E83]"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Tambah Baru
+                    </button>
+                  </div>
                 </div>
-              ) : items.length === 0 ? (
-                <div className="px-6 py-12 text-center">
-                  <p className="text-sm font-bold text-[#04202E]">
-                    Belum ada data di {activeSection.label}
-                  </p>
-                  <p className="mt-1 text-xs text-[#04202E]/65">
-                    Klik tombol <strong>Tambah Baru</strong> di atas untuk
-                    menambahkan data pertama.
-                  </p>
-                </div>
-              ) : (
-                <div className="divide-y divide-neutral-200">
-                  {items.map((item) => {
-                    const title = item.name || item.title || item.id;
-                    const desc =
-                      item.summary ||
-                      item.short_desc ||
-                      item.caption ||
-                      item.subtitle ||
-                      "";
-                    const meta =
-                      item.price_label ||
-                      item.event_date ||
-                      item.published_date ||
-                      item.code ||
-                      (item.section === "dokumentasi_layanan"
-                        ? "Dokumentasi Layanan"
-                        : item.section === "aktivitas"
-                        ? item.is_featured
-                          ? "Aktivitas (Utama)"
-                          : "Aktivitas"
-                        : "");
-                    const thumb =
-                      (Array.isArray(item.images) && item.images[0]) ||
-                      item.image;
-                    const photoCount = Array.isArray(item.images)
-                      ? item.images.filter(Boolean).length
-                      : item.image
-                      ? 1
-                      : 0;
-                    const isPinned = Boolean(item.is_pinned);
 
-                    return (
-                      <div
-                        key={item.id}
-                        className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
-                      >
-                        <div className="flex min-w-0 flex-1 items-start gap-3.5">
-                          {activeSection.key === "music_tracks" ? (
-                            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E1F2FA] text-[#0F5E83]">
-                              <Music className="h-5 w-5" />
-                            </span>
-                          ) : (
-                            thumb && (
-                              <div className="relative shrink-0">
-                                <img
-                                  src={thumb}
-                                  alt={title}
-                                  className={`h-14 w-14 rounded-xl border border-neutral-200 object-cover ${
-                                    item.is_sold_out ? "opacity-50 grayscale" : ""
-                                  }`}
-                                />
-                                {activeSection.key === "products" &&
-                                  photoCount > 1 && (
-                                    <span className="tabular-nums absolute -bottom-1 -right-1 rounded-md bg-[#04202E] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                                      {photoCount}
-                                    </span>
-                                  )}
-                              </div>
-                            )
-                          )}
+                <div className="mt-5 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+                  {loading ? (
+                    <div className="px-6 py-12 text-center text-sm font-medium text-[#04202E]/65">
+                      Memuat data dari Supabase...
+                    </div>
+                  ) : items.length === 0 ? (
+                    <div className="px-6 py-12 text-center">
+                      <p className="text-sm font-bold text-[#04202E]">
+                        Belum ada data di {activeSection.label}
+                      </p>
+                      <p className="mt-1 text-xs text-[#04202E]/65">
+                        Klik tombol <strong>Tambah Baru</strong> di atas untuk
+                        menambahkan data pertama.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-neutral-200">
+                      {items.map((item) => {
+                        const title = item.name || item.title || item.id;
+                        const desc =
+                          item.summary ||
+                          item.short_desc ||
+                          item.caption ||
+                          item.subtitle ||
+                          "";
+                        const meta =
+                          item.price_label ||
+                          item.event_date ||
+                          item.published_date ||
+                          item.code ||
+                          (item.section === "dokumentasi_layanan"
+                            ? "Dokumentasi Layanan"
+                            : item.section === "aktivitas"
+                            ? item.is_featured
+                              ? "Aktivitas (Utama)"
+                              : "Aktivitas"
+                            : "");
+                        const thumb =
+                          (Array.isArray(item.images) && item.images[0]) ||
+                          item.image;
+                        const photoCount = Array.isArray(item.images)
+                          ? item.images.filter(Boolean).length
+                          : item.image
+                          ? 1
+                          : 0;
+                        const isPinned = Boolean(item.is_pinned);
 
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2 text-xs">
-                              {item.category && (
-                                <span className="rounded bg-[#E1F2FA] px-2 py-0.5 font-bold text-[#0F5E83]">
-                                  {item.category}
-                                </span>
-                              )}
-                              {activeSection.key === "products" && isPinned && (
-                                <span className="inline-flex items-center gap-1 rounded bg-[#1786B4] px-2 py-0.5 font-bold text-white">
-                                  <Pin className="h-3 w-3" />
-                                  Dipin di Sorotan
-                                </span>
-                              )}
-                              {meta && (
-                                <span className="tabular-nums font-semibold text-[#04202E]/70">
-                                  {meta}
-                                </span>
-                              )}
-                              {item.is_sold_out ? (
-                                <span className="rounded bg-red-100 px-2 py-0.5 font-bold text-red-700">
-                                  Habis Terjual
+                        return (
+                          <div
+                            key={item.id}
+                            className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
+                          >
+                            <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                              {activeSection.key === "music_tracks" ? (
+                                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E1F2FA] text-[#0F5E83]">
+                                  <Music className="h-5 w-5" />
                                 </span>
                               ) : (
-                                item.stock_status && (
-                                  <span className="font-medium text-[#04202E]/65">
-                                    • Stok: {item.stock_status}
-                                  </span>
+                                thumb && (
+                                  <div className="relative shrink-0">
+                                    <img
+                                      src={thumb}
+                                      alt={title}
+                                      className={`h-14 w-14 rounded-xl border border-neutral-200 object-cover ${
+                                        item.is_sold_out ? "opacity-50 grayscale" : ""
+                                      }`}
+                                    />
+                                    {activeSection.key === "products" &&
+                                      photoCount > 1 && (
+                                        <span className="tabular-nums absolute -bottom-1 -right-1 rounded-md bg-[#04202E] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                          {photoCount}
+                                        </span>
+                                      )}
+                                  </div>
                                 )
                               )}
+
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-2 text-xs">
+                                  {item.category && (
+                                    <span className="rounded bg-[#E1F2FA] px-2 py-0.5 font-bold text-[#0F5E83]">
+                                      {item.category}
+                                    </span>
+                                  )}
+                                  {activeSection.key === "products" && isPinned && (
+                                    <span className="inline-flex items-center gap-1 rounded bg-[#1786B4] px-2 py-0.5 font-bold text-white">
+                                      <Pin className="h-3 w-3" />
+                                      Dipin di Sorotan
+                                    </span>
+                                  )}
+                                  {meta && (
+                                    <span className="tabular-nums font-semibold text-[#04202E]/70">
+                                      {meta}
+                                    </span>
+                                  )}
+                                  {item.is_sold_out ? (
+                                    <span className="rounded bg-red-100 px-2 py-0.5 font-bold text-red-700">
+                                      Habis Terjual
+                                    </span>
+                                  ) : (
+                                    item.stock_status && (
+                                      <span className="font-medium text-[#04202E]/65">
+                                        • Stok: {item.stock_status}
+                                      </span>
+                                    )
+                                  )}
+                                </div>
+
+                                <h3 className="mt-1.5 text-sm font-extrabold text-[#04202E]">
+                                  {title}
+                                </h3>
+
+                                {desc && (
+                                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#04202E]/75">
+                                    {desc}
+                                  </p>
+                                )}
+
+                                {activeSection.key === "music_tracks" &&
+                                  item.audio_url && (
+                                    <audio
+                                      controls
+                                      src={item.audio_url}
+                                      className="mt-2 h-8 w-full max-w-xs"
+                                    />
+                                  )}
+                              </div>
                             </div>
 
-                            <h3 className="mt-1.5 text-sm font-extrabold text-[#04202E]">
-                              {title}
-                            </h3>
-
-                            {desc && (
-                              <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#04202E]/75">
-                                {desc}
-                              </p>
-                            )}
-
-                            {activeSection.key === "music_tracks" &&
-                              item.audio_url && (
-                                <audio
-                                  controls
-                                  src={item.audio_url}
-                                  className="mt-2 h-8 w-full max-w-xs"
-                                />
+                            <div className="flex shrink-0 items-center gap-2">
+                              {activeSection.key === "products" && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleTogglePin(item)}
+                                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors duration-150 ${
+                                    isPinned
+                                      ? "border-[#1786B4] bg-[#E1F2FA] text-[#0F5E83] hover:bg-[#1786B4] hover:text-white"
+                                      : "border-neutral-300 bg-white text-[#04202E] hover:border-[#1786B4] hover:text-[#1786B4]"
+                                  }`}
+                                >
+                                  <Pin className="h-3.5 w-3.5" />
+                                  {isPinned ? "Lepas Pin" : "Pin"}
+                                </button>
                               )}
+
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEdit(item)}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-bold text-[#04202E] transition-colors duration-150 hover:border-[#1786B4] hover:text-[#1786B4]"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                                Edit
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(item)}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 transition-colors duration-150 hover:bg-red-100"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                Hapus
+                              </button>
+                            </div>
                           </div>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-2">
-                          {activeSection.key === "products" && (
-                            <button
-                              type="button"
-                              onClick={() => handleTogglePin(item)}
-                              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors duration-150 ${
-                                isPinned
-                                  ? "border-[#1786B4] bg-[#E1F2FA] text-[#0F5E83] hover:bg-[#1786B4] hover:text-white"
-                                  : "border-neutral-300 bg-white text-[#04202E] hover:border-[#1786B4] hover:text-[#1786B4]"
-                              }`}
-                            >
-                              <Pin className="h-3.5 w-3.5" />
-                              {isPinned ? "Lepas Pin" : "Pin"}
-                            </button>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEdit(item)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-bold text-[#04202E] transition-colors duration-150 hover:border-[#1786B4] hover:text-[#1786B4]"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                            Edit
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(item)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 transition-colors duration-150 hover:bg-red-100"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Hapus
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              </>
+            )}
           </>
         )}
       </main>
+
+      {/* Modal Pratinjau KTP Privat */}
+      {ktpPreviewUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pratinjau Foto KTP Pendaftar"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#04202E]/75 p-4 backdrop-blur-xs"
+          onClick={() => setKtpPreviewUrl("")}
+        >
+          <div
+            className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-3.5">
+              <h3 className="text-sm font-extrabold text-[#04202E]">
+                Pratinjau Foto KTP (Akses Privat Admin)
+              </h3>
+              <button
+                type="button"
+                aria-label="Tutup pratinjau KTP"
+                onClick={() => setKtpPreviewUrl("")}
+                className="rounded-lg border border-neutral-200 p-1.5 text-[#04202E] hover:bg-[#F8FAFC]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="bg-[#04202E]/5 p-4">
+              <img
+                src={ktpPreviewUrl}
+                alt="Foto KTP Pendaftar"
+                className="mx-auto max-h-[70vh] w-auto rounded-xl object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import {
 } from "../data/kjwjaData";
 
 export const STORAGE_BUCKET = "kjwja-media";
+export const KTP_STORAGE_BUCKET = "ktp-registrations";
 
 /**
  * Mengunggah file gambar ke Supabase Storage (bucket kjwja-media)
@@ -87,6 +88,158 @@ export async function uploadKjwjaAudio(file, folder = "audio") {
 
   const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
   return data.publicUrl;
+}
+
+/**
+ * Mengunggah foto KTP calon anggota ke bucket privat ktp-registrations.
+ * Mengembalikan path file (bukan public URL demi privasi).
+ */
+export async function uploadKtpImage(file) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error("Konfigurasi Supabase belum aktif.");
+  }
+  if (!file) {
+    throw new Error("Foto KTP wajib diunggah.");
+  }
+  if (!file.type.startsWith("image/")) {
+    throw new Error("Foto KTP harus berupa gambar (JPG, PNG, atau WebP).");
+  }
+  const maxBytes = 5 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    throw new Error("Ukuran foto KTP maksimal 5 MB.");
+  }
+
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+  const safeName = `ktp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const filePath = `ktp/${safeName}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from(KTP_STORAGE_BUCKET)
+    .upload(filePath, file, {
+      cacheControl: "3600",
+      upsert: false,
+      contentType: file.type,
+    });
+
+  if (uploadError) {
+    throw new Error(uploadError.message || "Gagal mengunggah foto KTP.");
+  }
+
+  return filePath;
+}
+
+/**
+ * Menyimpan data pendaftar anggota baru ke Supabase dan memicu
+ * Edge Function discord-notify (opsional, tidak menggagalkan penyimpanan jika webhook gagal).
+ */
+export async function submitMemberRegistration(payload) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error("Konfigurasi Supabase belum aktif.");
+  }
+
+  const record = {
+    full_name: String(payload.full_name || "").trim(),
+    whatsapp: String(payload.whatsapp || "").trim(),
+    address: String(payload.address || "").trim(),
+    nik: String(payload.nik || "").trim(),
+    ktp_path: payload.ktp_path || null,
+    mandatory_plan: payload.mandatory_plan === "tahunan" ? "tahunan" : "bulanan",
+    mandatory_amount: Number(payload.mandatory_amount || 0),
+    voluntary_amount: Number(payload.voluntary_amount || 0),
+    total_amount: Number(payload.total_amount || 0),
+    notes: String(payload.notes || "").trim(),
+    status: "pending",
+  };
+
+  const { data, error } = await supabase
+    .from("member_registrations")
+    .insert([record])
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(error.message || "Gagal menyimpan pendaftaran anggota.");
+  }
+
+  // Kirim notifikasi ke Discord lewat Edge Function (Opsi A - aman)
+  try {
+    await supabase.functions.invoke("discord-notify", {
+      body: {
+        full_name: record.full_name,
+        whatsapp: record.whatsapp,
+        address: record.address,
+        mandatory_plan: record.mandatory_plan,
+        mandatory_amount: record.mandatory_amount,
+        voluntary_amount: record.voluntary_amount,
+        total_amount: record.total_amount,
+        notes: record.notes,
+        created_at: data?.created_at || new Date().toISOString(),
+      },
+    });
+  } catch {
+    // Jangan batalkan pendaftaran yang sudah tersimpan jika webhook Discord bermasalah
+  }
+
+  return data;
+}
+
+/**
+ * Membaca daftar pendaftar anggota untuk Dashboard Admin (memerlukan sesi login).
+ */
+export async function fetchMemberRegistrations() {
+  if (!isSupabaseConfigured || !supabase) return [];
+  const { data, error } = await supabase
+    .from("member_registrations")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new Error(error.message || "Gagal memuat data pendaftar.");
+  }
+
+  return data || [];
+}
+
+/**
+ * Memperbarui status pendaftar anggota (pending / approved / rejected).
+ */
+export async function updateMemberRegistrationStatus(id, status) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error("Konfigurasi Supabase belum aktif.");
+  }
+  const { data, error } = await supabase
+    .from("member_registrations")
+    .update({ status })
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(error.message || "Gagal memperbarui status pendaftar.");
+  }
+
+  return data;
+}
+
+/**
+ * Membuat signed URL sementara (5 menit) agar Admin bisa melihat foto KTP privat.
+ */
+export async function getKtpSignedUrl(ktpPath, expiresInSeconds = 300) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error("Konfigurasi Supabase belum aktif.");
+  }
+  if (!ktpPath) {
+    throw new Error("Path foto KTP tidak tersedia.");
+  }
+  const { data, error } = await supabase.storage
+    .from(KTP_STORAGE_BUCKET)
+    .createSignedUrl(ktpPath, expiresInSeconds);
+
+  if (error || !data?.signedUrl) {
+    throw new Error(error?.message || "Gagal membuka foto KTP.");
+  }
+
+  return data.signedUrl;
 }
 
 /**

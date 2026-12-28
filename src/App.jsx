@@ -26,6 +26,7 @@ export default function App() {
   const [selectedService, setSelectedService] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [quickSearchTerm, setQuickSearchTerm] = useState("");
+  const [scrollTargetSection, setScrollTargetSection] = useState(null);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -38,11 +39,14 @@ export default function App() {
     };
   }, []);
 
-  const handleNavigate = (page) => {
+  const handleNavigate = (page, sectionId = null) => {
     setActivePage(page);
+    setScrollTargetSection(sectionId);
     if (page !== "produk-detail") setSelectedProduct(null);
     if (page !== "jasa-detail") setSelectedService(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!sectionId) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   const handleSelectProduct = (product) => {
@@ -52,6 +56,7 @@ export default function App() {
         : activePage
     );
     setSelectedProduct(product);
+    setScrollTargetSection(null);
     setActivePage("produk-detail");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -63,6 +68,7 @@ export default function App() {
         : activePage
     );
     setSelectedService(service);
+    setScrollTargetSection(null);
     setActivePage("jasa-detail");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -72,6 +78,7 @@ export default function App() {
       window.history.pushState({}, "", "/");
     }
     setIsAdminRoute(false);
+    setScrollTargetSection(null);
     setActivePage("dashboard");
   };
 
@@ -125,7 +132,12 @@ export default function App() {
 
         {activePage === "agenda" && <AgendaPage />}
 
-        {activePage === "profil" && <ProfilPage />}
+        {activePage === "profil" && (
+          <ProfilPage
+            targetSection={scrollTargetSection}
+            onSectionScrolled={() => setScrollTargetSection(null)}
+          />
+        )}
       </div>
 
       <Footer onNavigate={handleNavigate} />
