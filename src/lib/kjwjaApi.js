@@ -151,11 +151,10 @@ export async function submitMemberRegistration(payload) {
     status: "pending",
   };
 
-  const { data, error } = await supabase
+  // Tanpa .select() agar role anon tidak memicu error 403 RLS
+  const { error } = await supabase
     .from("member_registrations")
-    .insert([record])
-    .select()
-    .single();
+    .insert([record]);
 
   if (error) {
     throw new Error(error.message || "Gagal menyimpan pendaftaran anggota.");
@@ -173,14 +172,14 @@ export async function submitMemberRegistration(payload) {
         voluntary_amount: record.voluntary_amount,
         total_amount: record.total_amount,
         notes: record.notes,
-        created_at: data?.created_at || new Date().toISOString(),
+        created_at: new Date().toISOString(),
       },
     });
   } catch {
     // Jangan batalkan pendaftaran yang sudah tersimpan jika webhook Discord bermasalah
   }
 
-  return data;
+  return record;
 }
 
 /**
