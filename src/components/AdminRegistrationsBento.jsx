@@ -5,6 +5,7 @@ import {
   Eye,
   FileDown,
   Loader2,
+  Trash2,
   XCircle,
 } from "lucide-react";
 import AnimatedContent from "./AnimatedContent";
@@ -49,6 +50,8 @@ export default function AdminRegistrationsBento({
   updatingId = null,
   onUpdateStatus,
   onViewKtp,
+  onDownloadKtp,
+  onDelete,
 }) {
   const [activeFilter, setActiveFilter] = useState("all");
 
@@ -192,7 +195,7 @@ export default function AdminRegistrationsBento({
               .
             </div>
           ) : (
-            <table className="w-full min-w-[740px] text-left">
+            <table className="w-full min-w-[820px] text-left">
               <thead>
                 <tr className="border-b border-slate-100 text-xs font-semibold uppercase tracking-wide text-slate-400">
                   <th className="py-3 pr-4">Pendaftar</th>
@@ -280,12 +283,29 @@ export default function AdminRegistrationsBento({
                           {item.ktp_path && (
                             <button
                               type="button"
-                              onClick={() => onViewKtp?.(item.ktp_path)}
+                              onClick={() =>
+                                onViewKtp?.(item.ktp_path, item.full_name)
+                              }
                               title="Lihat Foto KTP"
                               aria-label={`Lihat KTP ${item.full_name}`}
                               className="inline-flex items-center justify-center rounded-full border border-slate-200 p-1.5 text-slate-600 transition-[background-color,color] duration-150 hover:bg-slate-100 hover:text-[#04202E]"
                             >
                               <Eye className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+
+                          {/* Download Foto KTP */}
+                          {item.ktp_path && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onDownloadKtp?.(item.ktp_path, item.full_name)
+                              }
+                              title="Download Foto KTP"
+                              aria-label={`Download KTP ${item.full_name}`}
+                              className="inline-flex items-center justify-center rounded-full border border-slate-200 p-1.5 text-[#1786b4] transition-[background-color] duration-150 hover:bg-sky-50"
+                            >
+                              <Download className="h-3.5 w-3.5" />
                             </button>
                           )}
 
@@ -298,6 +318,18 @@ export default function AdminRegistrationsBento({
                             className="inline-flex items-center justify-center rounded-full border border-slate-200 p-1.5 text-[#1786b4] transition-[background-color] duration-150 hover:bg-sky-50"
                           >
                             <FileDown className="h-3.5 w-3.5" />
+                          </button>
+
+                          {/* Tombol Hapus Pendaftaran */}
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => onDelete?.(item)}
+                            title="Hapus Pendaftaran"
+                            aria-label={`Hapus pendaftaran ${item.full_name}`}
+                            className="inline-flex items-center justify-center rounded-full border border-rose-200 bg-rose-50 p-1.5 text-rose-700 transition-[background-color] duration-150 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </td>
@@ -321,9 +353,9 @@ export default function AdminRegistrationsBento({
             />
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Filter status pendaftar, terima atau tolak pengajuan, tinjau foto
-            KTP secara aman, lalu unduh rekap atau formulir PDF masing-masing
-            anggota.
+            Filter status pendaftar, terima atau tolak pengajuan, tinjau atau
+            unduh foto KTP secara aman, hapus data pendaftar, serta unduh rekap
+            atau formulir PDF masing-masing anggota.
           </p>
         </div>
       </SpotlightCard>

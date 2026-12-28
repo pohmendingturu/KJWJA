@@ -221,6 +221,37 @@ export async function updateMemberRegistrationStatus(id, status) {
 }
 
 /**
+ * Menghapus data pendaftar anggota sekaligus file foto KTP privatnya (jika ada).
+ */
+export async function deleteMemberRegistration(id, ktpPath = null) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error("Konfigurasi Supabase belum aktif.");
+  }
+  if (!id) {
+    throw new Error("ID pendaftar tidak valid.");
+  }
+
+  if (ktpPath) {
+    try {
+      await supabase.storage.from(KTP_STORAGE_BUCKET).remove([ktpPath]);
+    } catch {
+      // Tetap lanjut menghapus data tabel jika file KTP sudah tidak ada di Storage
+    }
+  }
+
+  const { error } = await supabase
+    .from("member_registrations")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(error.message || "Gagal menghapus data pendaftar.");
+  }
+
+  return true;
+}
+
+/**
  * Membuat signed URL sementara (5 menit) agar Admin bisa melihat foto KTP privat.
  */
 export async function getKtpSignedUrl(ktpPath, expiresInSeconds = 300) {
@@ -239,6 +270,45 @@ export async function getKtpSignedUrl(ktpPath, expiresInSeconds = 300) {
   }
 
   return data.signedUrl;
+}
+
+/**
+ * Mengunduh foto KTP privat dari bucket ktp-registrations ke perangkat Admin.
+ */
+export async function downloadKtpImage(ktpPath, fullName = "anggota") {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error("Konfigurasi Supabase belum aktif.");
+  }
+  if (!ktpPath) {
+    throw new Error("Path foto KTP tidak tersedia.");
+  }
+
+  const { data, error } = await supabase.storage
+    .from(KTP_STORAGE_BUCKET)
+    .download(ktpPath);
+
+  if (error || !data) {
+    throw new Error(error?.message || "Gagal mengunduh foto KTP.");
+  }
+
+  const safeName = String(fullName || "anggota")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "anggota";
+  const extFromPath = (ktpPath.split(".").pop() || "jpg").toLowerCase();
+  const safeExt = /^[a-z0-9]+$/.test(extFromPath) ? extFromPath : "jpg";
+  const fileName = `ktp-${safeName}.${safeExt}`;
+
+  const blobUrl = URL.createObjectURL(data);
+  const link = document.createElement("a");
+  link.href = blobUrl;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+
+  return fileName;
 }
 
 /**

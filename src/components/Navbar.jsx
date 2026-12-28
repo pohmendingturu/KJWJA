@@ -6,26 +6,14 @@ import {
   Info,
   Menu,
   Package,
-  Search,
   X,
 } from "lucide-react";
 import ShinyText from "./ShinyText";
 import PillNav from "./PillNav";
-import GlobalSearchModal from "./GlobalSearchModal";
-import NotificationBell from "./NotificationBell";
+import MusicPlayer from "./MusicPlayer";
 
-export default function Navbar({
-  activePage,
-  onNavigate,
-  onQuickSearch,
-  onSelectService,
-  onSelectProduct,
-}) {
+export default function Navbar({ activePage, onNavigate }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-
-  const showSearchButton =
-    activePage === "biro-jasa" || activePage === "produk";
 
   const navItems = [
     { id: "dashboard", label: "Beranda", href: "#dashboard", icon: Home },
@@ -49,7 +37,6 @@ export default function Navbar({
 
   const handleSelectPage = (pageId) => {
     setMobileOpen(false);
-    setSearchOpen(false);
     onNavigate(pageId);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -61,12 +48,6 @@ export default function Navbar({
     if (item?.id) {
       handleSelectPage(item.id);
     }
-  };
-
-  const handleOpenSearch = () => {
-    if (!showSearchButton) return;
-    setMobileOpen(false);
-    setSearchOpen(true);
   };
 
   return (
@@ -144,52 +125,14 @@ export default function Navbar({
             />
           </div>
 
-          {/* Aksi Kanan Desktop */}
+          {/* Aksi Kanan Desktop: Pemutar Musik di dalam Navbar */}
           <div className="hidden items-center gap-2.5 xl:flex">
-            {showSearchButton && (
-              <button
-                type="button"
-                aria-label={
-                  activePage === "biro-jasa"
-                    ? "Cari layanan Jasa"
-                    : "Cari Produk"
-                }
-                onClick={handleOpenSearch}
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-200 text-[#04202E] transition-colors duration-150 hover:bg-[#F8FAFC]"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-            )}
-
-            <NotificationBell
-              onNavigate={handleSelectPage}
-              onSelectProduct={onSelectProduct}
-              onSelectService={onSelectService}
-            />
+            <MusicPlayer />
           </div>
 
-          {/* Tombol Menu Mobile & Tablet */}
+          {/* Tombol Musik & Menu Mobile/Tablet */}
           <div className="flex items-center gap-2 xl:hidden">
-            {showSearchButton && (
-              <button
-                type="button"
-                aria-label={
-                  activePage === "biro-jasa"
-                    ? "Cari layanan Jasa"
-                    : "Cari Produk"
-                }
-                onClick={handleOpenSearch}
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-200 text-[#04202E]"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-            )}
-
-            <NotificationBell
-              onNavigate={handleSelectPage}
-              onSelectProduct={onSelectProduct}
-              onSelectService={onSelectService}
-            />
+            <MusicPlayer compact />
 
             <button
               type="button"
@@ -267,17 +210,6 @@ export default function Navbar({
           })}
         </div>
       </nav>
-
-      {/* Modal Pencarian Terpusat (Aktif di Jasa & Produk) */}
-      <GlobalSearchModal
-        isOpen={showSearchButton && searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onOpen={handleOpenSearch}
-        onNavigate={onNavigate}
-        onQuickSearch={onQuickSearch}
-        onSelectService={onSelectService}
-        onSelectProduct={onSelectProduct}
-      />
     </>
   );
 }

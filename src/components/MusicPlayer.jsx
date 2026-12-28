@@ -1,15 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { EyeOff, Music, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { fetchMusicTracks } from "../lib/kjwjaApi";
 
-const HOLD_DELAY_MS = 220;
-const EDGE_MARGIN = 12;
-
-function CassetteDisc({ isPlaying }) {
+function CassetteDisc({ isPlaying, sizeClass = "h-8 w-8" }) {
   return (
     <svg
       viewBox="0 0 64 64"
-      className="h-10 w-10 kjwja-cassette-spin"
+      className={`${sizeClass} kjwja-cassette-spin`}
       style={{ animationPlayState: isPlaying ? "running" : "paused" }}
       aria-hidden="true"
     >
@@ -47,32 +44,18 @@ function CassetteDisc({ isPlaying }) {
   );
 }
 
-export default function MusicPlayer() {
+export default function MusicPlayer({ compact = false }) {
   const [tracks, setTracks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [isHidden, setIsHidden] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.45);
   const [isMuted, setIsMuted] = useState(false);
   const [notice, setNotice] = useState("");
-  const [position, setPosition] = useState(null);
-  const [isDragging, setIsDragging] = useState(false);
 
   const audioRef = useRef(null);
-  const containerRef = useRef(null);
-  const holdTimerRef = useRef(null);
-  const dragStateRef = useRef({
-    active: false,
-    moved: false,
-    pointerType: null,
-    startX: 0,
-    startY: 0,
-    originLeft: 0,
-    originTop: 0,
-  });
-  const suppressClickRef = useRef(false);
+  const wrapperRef = useRef(null);
 
   const currentTrack = tracks[activeIndex] || null;
 
@@ -124,175 +107,30 @@ export default function MusicPlayer() {
     };
   }, []);
 
-  const clampPosition = useCallback((left, top) => {
-    const el = containerRef.current;
-    const width = el ? el.offsetWidth : 220;
-    const height = el ? el.offsetHeight : 56;
-    const maxLeft = Math.max(EDGE_MARGIN, window.innerWidth - width - EDGE_MARGIN);
-    const maxTop = Math.max(EDGE_MARGIN, window.innerHeight - height - EDGE_MARGIN);
-
-    return {
-      left: Math.min(Math.max(EDGE_MARGIN, left), maxLeft),
-      top: Math.min(Math.max(EDGE_MARGIN, top), maxTop),
-    };
-  }, []);
-
   useEffect(() => {
-    const handleResize = () => {
-      setPosition((prev) => {
-        if (!prev) return prev;
-        return clampPosition(prev.left, prev.top);
-      });
+    if (!panelOpen) return undefined;
+
+    const handleClickOutside = (event) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
+        setPanelOpen(false);
+      }
     };
 
-    window.addEventListener("resize", handleResize);
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setPanelOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.removeEventListener("resize", handleResize);
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [clampPosition]);
-
-  const stopDragging = useCallback(() => {
-    if (holdTimerRef.current) {
-      clearTimeout(holdTimerRef.current);
-      holdTimerRef.current = null;
-    }
-
-    if (dragStateRef.current.active) {
-      if (dragStateRef.current.moved) {
-        suppressClickRef.current = true;
-        window.setTimeout(() => {
-          suppressClickRef.current = false;
-        }, 120);
-      }
-      dragStateRef.current.active = false;
-      dragStateRef.current.moved = false;
-      dragStateRef.current.pointerType = null;
-      setIsDragging(false);
-    }
-  }, []);
-
-  const startDragSession = useCallback((clientX, clientY, pointerType) => {
-    const el = containerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-
-    dragStateRef.current = {
-      active: true,
-      moved: false,
-      pointerType,
-      startX: clientX,
-      startY: clientY,
-      originLeft: rect.left,
-      originTop: rect.top,
-    };
-    setPosition({ left: rect.left, top: rect.top });
-    setIsDragging(true);
-  }, []);
-
-  useEffect(() => {
-    const handleMouseMove = (event) => {
-      const state = dragStateRef.current;
-      if (!state.active || state.pointerType !== "mouse") return;
-      event.preventDefault();
-
-      const dx = event.clientX - state.startX;
-      const dy = event.clientY - state.startY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
-        state.moved = true;
-      }
-      setPosition(clampPosition(state.originLeft + dx, state.originTop + dy));
-    };
-
-    const handleMouseUp = (event) => {
-      if (dragStateRef.current.pointerType === "mouse" && event.button === 2) {
-        stopDragging();
-      } else if (dragStateRef.current.pointerType === "mouse") {
-        stopDragging();
-      }
-    };
-
-    const handleTouchMove = (event) => {
-      const touch = event.touches?.[0];
-      if (!touch) return;
-
-      const state = dragStateRef.current;
-      if (!state.active) {
-        if (holdTimerRef.current) {
-          const dx = touch.clientX - state.startX;
-          const dy = touch.clientY - state.startY;
-          if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
-            clearTimeout(holdTimerRef.current);
-            holdTimerRef.current = null;
-          }
-        }
-        return;
-      }
-
-      if (state.pointerType !== "touch") return;
-      event.preventDefault();
-
-      const dx = touch.clientX - state.startX;
-      const dy = touch.clientY - state.startY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
-        state.moved = true;
-      }
-      setPosition(clampPosition(state.originLeft + dx, state.originTop + dy));
-    };
-
-    const handleTouchEnd = () => {
-      stopDragging();
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
-    window.addEventListener("touchmove", handleTouchMove, { passive: false });
-    window.addEventListener("touchend", handleTouchEnd);
-    window.addEventListener("touchcancel", handleTouchEnd);
-
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-      window.removeEventListener("touchmove", handleTouchMove);
-      window.removeEventListener("touchend", handleTouchEnd);
-      window.removeEventListener("touchcancel", handleTouchEnd);
-      if (holdTimerRef.current) {
-        clearTimeout(holdTimerRef.current);
-        holdTimerRef.current = null;
-      }
-    };
-  }, [clampPosition, stopDragging]);
-
-  const handleMouseDown = (event) => {
-    if (event.button !== 2) return;
-    event.preventDefault();
-    startDragSession(event.clientX, event.clientY, "mouse");
-  };
-
-  const handleContextMenu = (event) => {
-    event.preventDefault();
-  };
-
-  const handleTouchStart = (event) => {
-    const touch = event.touches?.[0];
-    if (!touch) return;
-
-    dragStateRef.current.startX = touch.clientX;
-    dragStateRef.current.startY = touch.clientY;
-
-    if (holdTimerRef.current) {
-      clearTimeout(holdTimerRef.current);
-    }
-
-    const startX = touch.clientX;
-    const startY = touch.clientY;
-    holdTimerRef.current = window.setTimeout(() => {
-      holdTimerRef.current = null;
-      startDragSession(startX, startY, "touch");
-    }, HOLD_DELAY_MS);
-  };
+  }, [panelOpen]);
 
   const togglePlay = () => {
-    if (suppressClickRef.current) return;
     const audio = audioRef.current;
     if (!audio || !currentTrack?.src) {
       setPanelOpen(true);
@@ -319,22 +157,6 @@ export default function MusicPlayer() {
       });
   };
 
-  const handleTogglePanel = () => {
-    if (suppressClickRef.current) return;
-    setPanelOpen((prev) => !prev);
-  };
-
-  const handleHide = () => {
-    if (suppressClickRef.current) return;
-    setPanelOpen(false);
-    setIsHidden(true);
-  };
-
-  const handleShow = () => {
-    if (suppressClickRef.current) return;
-    setIsHidden(false);
-  };
-
   const handleSelectTrack = (index) => {
     const nextTrack = tracks[index];
     if (!nextTrack?.src) return;
@@ -343,21 +165,8 @@ export default function MusicPlayer() {
     setIsPlaying(true);
   };
 
-  const positionStyle = position
-    ? { left: `${position.left}px`, top: `${position.top}px` }
-    : undefined;
-
   return (
-    <div
-      ref={containerRef}
-      style={positionStyle}
-      onMouseDown={handleMouseDown}
-      onContextMenu={handleContextMenu}
-      onTouchStart={handleTouchStart}
-      className={`fixed z-40 flex select-none flex-col items-start gap-2 ${
-        position ? "" : "bottom-4 left-4 sm:bottom-6 sm:left-6"
-      } ${isDragging ? "cursor-grabbing opacity-95" : ""}`}
-    >
+    <div ref={wrapperRef} className="relative flex select-none items-center">
       <audio
         ref={audioRef}
         src={currentTrack?.src || undefined}
@@ -365,18 +174,63 @@ export default function MusicPlayer() {
         preload="none"
       />
 
-      {!isHidden && panelOpen && (
+      {compact ? (
+        <button
+          type="button"
+          onClick={() => setPanelOpen((prev) => !prev)}
+          aria-label="Buka pemutar musik latar"
+          title={currentTrack ? currentTrack.title : "Musik Latar"}
+          className="flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-200 bg-white transition-colors duration-150 hover:bg-[#F8FAFC] active:scale-95"
+        >
+          <CassetteDisc isPlaying={isPlaying} sizeClass="h-7 w-7" />
+        </button>
+      ) : (
+        <div className="flex items-center gap-2 rounded-full border border-neutral-200 bg-[#F8FAFC] py-1 pl-1 pr-3 shadow-xs">
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={
+              isPlaying ? "Matikan musik latar" : "Nyalakan musik latar"
+            }
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out active:scale-95"
+          >
+            <CassetteDisc isPlaying={isPlaying} sizeClass="h-8 w-8" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPanelOpen((prev) => !prev)}
+            aria-label="Buka pilihan musik"
+            className="min-w-0 text-left"
+          >
+            <span className="block max-w-[125px] truncate text-xs font-extrabold leading-tight text-[#04202E]">
+              {currentTrack ? currentTrack.title : "Musik Latar"}
+            </span>
+            <span className="block text-[11px] font-medium leading-tight text-[#1786B4]">
+              {currentTrack
+                ? isPlaying
+                  ? "Putar • Pilih lagu"
+                  : "Mati • Klik kaset"
+                : loading
+                ? "Memuat..."
+                : "Belum ada musik"}
+            </span>
+          </button>
+        </div>
+      )}
+
+      {panelOpen && (
         <div
           role="dialog"
           aria-label="Pemutar musik instrumental"
-          className="w-[calc(100vw-2rem)] max-w-xs overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xl transition-transform duration-200"
+          className="absolute right-0 top-full z-50 mt-2 w-[calc(100vw-2rem)] max-w-xs overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xl"
         >
           <div className="flex items-center justify-between border-b border-neutral-200 bg-[#F8FAFC] px-4 py-3">
-            <div>
+            <div className="min-w-0">
               <h3 className="text-sm font-extrabold text-[#04202E]">
                 Musik Latar
               </h3>
-              <p className="text-xs text-[#04202E]/65">
+              <p className="truncate text-xs text-[#04202E]/65">
                 {currentTrack
                   ? isPlaying
                     ? `Memutar: ${currentTrack.title}`
@@ -487,64 +341,6 @@ export default function MusicPlayer() {
               className="h-1.5 w-full cursor-pointer accent-[#1786B4]"
             />
           </div>
-        </div>
-      )}
-
-      {isHidden ? (
-        <button
-          type="button"
-          onClick={handleShow}
-          aria-label="Tampilkan pemutar musik"
-          title="Tampilkan musik (Klik kanan tahan / hold utk geser)"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-[#1786B4] shadow-lg transition-transform duration-200 hover:bg-[#F8FAFC] active:scale-95"
-        >
-          <Music className={`h-5 w-5 ${isPlaying ? "animate-pulse" : ""}`} />
-        </button>
-      ) : (
-        <div
-          title="Klik kanan tahan (PC) atau tekan tahan (HP) untuk menggeser"
-          className="flex items-center gap-2 rounded-full border border-neutral-200 bg-white p-1.5 shadow-lg"
-        >
-          <button
-            type="button"
-            onClick={togglePlay}
-            aria-label={
-              isPlaying ? "Matikan musik latar" : "Nyalakan musik latar"
-            }
-            className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-transform duration-200 ease-out active:scale-95"
-          >
-            <CassetteDisc isPlaying={isPlaying} />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleTogglePanel}
-            aria-label="Buka pilihan musik"
-            className="min-w-0 pr-1 text-left"
-          >
-            <span className="block max-w-[140px] truncate text-xs font-extrabold leading-tight text-[#04202E]">
-              {currentTrack ? currentTrack.title : "Musik Latar"}
-            </span>
-            <span className="block text-[11px] font-medium leading-tight text-[#1786B4]">
-              {currentTrack
-                ? isPlaying
-                  ? "Putar • Klik kaset utk berhenti"
-                  : "Mati • Klik kaset utk putar"
-                : loading
-                ? "Memuat..."
-                : "Belum ada musik"}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleHide}
-            aria-label="Sembunyikan pemutar musik"
-            title="Sembunyikan"
-            className="mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#04202E]/60 transition-colors duration-150 hover:bg-neutral-100 hover:text-[#04202E]"
-          >
-            <EyeOff className="h-4 w-4" />
-          </button>
         </div>
       )}
     </div>

@@ -9,7 +9,6 @@ import ProfilPage from "./pages/ProfilPage";
 import AdminLoginPage from "./pages/AdminLoginPage";
 import ProductDetailPage from "./pages/ProductDetailPage";
 import ServiceDetailPage from "./pages/ServiceDetailPage";
-import MusicPlayer from "./components/MusicPlayer";
 
 const ADMIN_ROUTE_PATH = "/kj-admin-kj";
 
@@ -25,7 +24,7 @@ export default function App() {
   const [previousPage, setPreviousPage] = useState("dashboard");
   const [selectedService, setSelectedService] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [quickSearchTerm, setQuickSearchTerm] = useState("");
+  const [quickSearchTerm] = useState("");
   const [scrollTargetSection, setScrollTargetSection] = useState(null);
 
   useEffect(() => {
@@ -88,13 +87,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#04202E]">
-      <Navbar
-        activePage={activePage}
-        onNavigate={handleNavigate}
-        onQuickSearch={setQuickSearchTerm}
-        onSelectService={handleSelectService}
-        onSelectProduct={handleSelectProduct}
-      />
+      <Navbar activePage={activePage} onNavigate={handleNavigate} />
 
       <div className="flex-1">
         {activePage === "dashboard" && (
@@ -141,7 +134,6 @@ export default function App() {
       </div>
 
       <Footer onNavigate={handleNavigate} />
-      <MusicPlayer />
     </div>
   );
 }
