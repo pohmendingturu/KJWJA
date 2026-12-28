@@ -12,6 +12,7 @@ import {
   ImagePlus,
   LogOut,
   Megaphone,
+  Music,
   Package,
   Pencil,
   Pin,
@@ -20,9 +21,10 @@ import {
   Star,
   Tag,
   Trash2,
+  Upload,
 } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
-import { uploadKjwjaImage } from "../lib/kjwjaApi";
+import { uploadKjwjaAudio, uploadKjwjaImage } from "../lib/kjwjaApi";
 
 const MAX_PRODUCT_IMAGES = 11;
 
@@ -185,6 +187,23 @@ const SECTIONS = [
       { name: "summary", label: "Isi Singkat", type: "textarea", rows: 6, required: true, placeholder: "Teks pengumuman yang tampil di Beranda" },
     ],
   },
+  {
+    key: "music_tracks",
+    label: "Musik Latar",
+    table: "music_tracks",
+    icon: Music,
+    fields: [
+      { name: "title", label: "Judul Musik", required: true, placeholder: "Contoh: Jawa Klasik" },
+      { name: "subtitle", label: "Keterangan / Subjudul", placeholder: "Contoh: Gamelan & instrumen tenang" },
+      {
+        name: "audio_url",
+        label: "File Audio (Upload MP3/WAV/OGG/M4A atau URL)",
+        type: "audio",
+        required: true,
+        placeholder: "https://... atau /audio/nama-lagu.mp3",
+      },
+    ],
+  },
 ];
 
 function generateId(prefix) {
@@ -234,6 +253,7 @@ export default function AdminDashboardPage({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingAudio, setUploadingAudio] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
@@ -457,6 +477,30 @@ export default function AdminDashboardPage({
       });
     } finally {
       setUploadingImage(false);
+      event.target.value = "";
+    }
+  };
+
+  const handleAudioUpload = async (field, event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setUploadingAudio(true);
+    setStatusMessage(null);
+    try {
+      const publicUrl = await uploadKjwjaAudio(file, "audio");
+      handleFieldChange(field, publicUrl);
+      setStatusMessage({
+        type: "success",
+        text: "File audio berhasil diunggah ke Supabase Storage.",
+      });
+    } catch (err) {
+      setStatusMessage({
+        type: "error",
+        text: err.message || "Gagal mengunggah file audio.",
+      });
+    } finally {
+      setUploadingAudio(false);
       event.target.value = "";
     }
   };
@@ -701,6 +745,7 @@ export default function AdminDashboardPage({
     (f) =>
       f.type !== "image" &&
       f.type !== "multi_image" &&
+      f.type !== "audio" &&
       f.type !== "checkbox" &&
       f.name !== "compliance_note"
   );
@@ -708,6 +753,7 @@ export default function AdminDashboardPage({
     (f) =>
       f.type === "image" ||
       f.type === "multi_image" ||
+      f.type === "audio" ||
       f.type === "checkbox" ||
       f.name === "compliance_note"
   );
@@ -777,7 +823,6 @@ export default function AdminDashboardPage({
             </div>
           </div>
 
-          {/* Paket Bertingkat / Grosir Bebas */}
           <div className="border-t border-neutral-200 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1106,6 +1151,53 @@ export default function AdminDashboardPage({
       );
     }
 
+    if (field.type === "audio") {
+      return (
+        <div key={field.name}>
+          <label className="block text-sm font-bold text-[#04202E]">
+            {field.label}
+            {field.required && <span className="ml-0.5 text-red-600">*</span>}
+          </label>
+          <div className="mt-2 flex flex-col gap-3">
+            {formData[field.name] ? (
+              <div className="rounded-xl border border-neutral-200 bg-[#F8FAFC] p-3">
+                <audio
+                  controls
+                  src={formData[field.name]}
+                  className="w-full"
+                />
+              </div>
+            ) : (
+              <div className="flex h-20 w-full items-center justify-center rounded-xl border border-dashed border-neutral-300 bg-[#F8FAFC] text-sm font-medium text-[#04202E]/50">
+                Belum ada file audio dipilih
+              </div>
+            )}
+
+            <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#1786B4] bg-[#E1F2FA] px-4 py-2.5 text-sm font-bold text-[#0F5E83] transition-colors duration-150 hover:bg-[#1786B4] hover:text-white">
+              <Upload className="h-4 w-4" />
+              {uploadingAudio ? "Mengunggah Audio..." : "Pilih File Audio (Maks. 20 MB)"}
+              <input
+                type="file"
+                accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac"
+                disabled={uploadingAudio}
+                onChange={(e) => handleAudioUpload(field, e)}
+                className="hidden"
+              />
+            </label>
+
+            <input
+              type="text"
+              required={Boolean(field.required)}
+              value={formData[field.name] ?? ""}
+              onChange={(e) => handleFieldChange(field, e.target.value)}
+              placeholder={field.placeholder || ""}
+              className="w-full rounded-xl border border-neutral-300 bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#04202E] outline-none transition-colors duration-150 focus:border-[#1786B4] focus:bg-white"
+            />
+          </div>
+        </div>
+      );
+    }
+
     if (field.type === "image") {
       return (
         <div key={field.name}>
@@ -1306,7 +1398,7 @@ export default function AdminDashboardPage({
                 </button>
                 <button
                   type="submit"
-                  disabled={saving || uploadingImage}
+                  disabled={saving || uploadingImage || uploadingAudio}
                   className="rounded-xl bg-[#1786B4] px-6 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-[#0F5E83] disabled:opacity-60"
                 >
                   {saving ? "Menyimpan..." : "Simpan Data"}
@@ -1396,7 +1488,11 @@ export default function AdminDashboardPage({
                   {items.map((item) => {
                     const title = item.name || item.title || item.id;
                     const desc =
-                      item.summary || item.short_desc || item.caption || "";
+                      item.summary ||
+                      item.short_desc ||
+                      item.caption ||
+                      item.subtitle ||
+                      "";
                     const meta =
                       item.price_label ||
                       item.event_date ||
@@ -1425,22 +1521,28 @@ export default function AdminDashboardPage({
                         className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
                       >
                         <div className="flex min-w-0 flex-1 items-start gap-3.5">
-                          {thumb && (
-                            <div className="relative shrink-0">
-                              <img
-                                src={thumb}
-                                alt={title}
-                                className={`h-14 w-14 rounded-xl border border-neutral-200 object-cover ${
-                                  item.is_sold_out ? "opacity-50 grayscale" : ""
-                                }`}
-                              />
-                              {activeSection.key === "products" &&
-                                photoCount > 1 && (
-                                  <span className="tabular-nums absolute -bottom-1 -right-1 rounded-md bg-[#04202E] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                                    {photoCount}
-                                  </span>
-                                )}
-                            </div>
+                          {activeSection.key === "music_tracks" ? (
+                            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E1F2FA] text-[#0F5E83]">
+                              <Music className="h-5 w-5" />
+                            </span>
+                          ) : (
+                            thumb && (
+                              <div className="relative shrink-0">
+                                <img
+                                  src={thumb}
+                                  alt={title}
+                                  className={`h-14 w-14 rounded-xl border border-neutral-200 object-cover ${
+                                    item.is_sold_out ? "opacity-50 grayscale" : ""
+                                  }`}
+                                />
+                                {activeSection.key === "products" &&
+                                  photoCount > 1 && (
+                                    <span className="tabular-nums absolute -bottom-1 -right-1 rounded-md bg-[#04202E] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                      {photoCount}
+                                    </span>
+                                  )}
+                              </div>
+                            )
                           )}
 
                           <div className="min-w-0 flex-1">
@@ -1483,6 +1585,15 @@ export default function AdminDashboardPage({
                                 {desc}
                               </p>
                             )}
+
+                            {activeSection.key === "music_tracks" &&
+                              item.audio_url && (
+                                <audio
+                                  controls
+                                  src={item.audio_url}
+                                  className="mt-2 h-8 w-full max-w-xs"
+                                />
+                              )}
                           </div>
                         </div>
 

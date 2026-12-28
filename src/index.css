@@ -151,3 +151,23 @@
     scroll-behavior: auto !important;
   }
 }
+
+@keyframes kjwja-cassette-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.kjwja-cassette-spin {
+  animation: kjwja-cassette-rotate 4.5s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kjwja-cassette-spin {
+    animation: none;
+  }
+}

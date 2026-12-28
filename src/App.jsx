@@ -9,6 +9,7 @@ import ProfilPage from "./pages/ProfilPage";
 import AdminLoginPage from "./pages/AdminLoginPage";
 import ProductDetailPage from "./pages/ProductDetailPage";
 import ServiceDetailPage from "./pages/ServiceDetailPage";
+import MusicPlayer from "./components/MusicPlayer";
 
 const ADMIN_ROUTE_PATH = "/kj-admin-kj";
 
@@ -128,6 +129,7 @@ export default function App() {
       </div>
 
       <Footer onNavigate={handleNavigate} />
+      <MusicPlayer />
     </div>
   );
 }

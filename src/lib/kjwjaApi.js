@@ -48,6 +48,48 @@ export async function uploadKjwjaImage(file, folder = "general") {
 }
 
 /**
+ * Mengunggah file audio ke Supabase Storage (bucket kjwja-media)
+ * dan mengembalikan URL publiknya.
+ */
+export async function uploadKjwjaAudio(file, folder = "audio") {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error("Konfigurasi Supabase belum aktif.");
+  }
+  if (!file) {
+    throw new Error("Tidak ada file audio yang dipilih.");
+  }
+  const isAudioType =
+    file.type.startsWith("audio/") ||
+    /\.(mp3|wav|ogg|m4a|aac|webm)$/i.test(file.name || "");
+  if (!isAudioType) {
+    throw new Error("File harus berupa audio (MP3, WAV, OGG, M4A, atau AAC).");
+  }
+  const maxBytes = 20 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    throw new Error("Ukuran file audio maksimal 20 MB.");
+  }
+
+  const ext = (file.name.split(".").pop() || "mp3").toLowerCase();
+  const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const filePath = `${folder}/${safeName}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from(STORAGE_BUCKET)
+    .upload(filePath, file, {
+      cacheControl: "3600",
+      upsert: false,
+      contentType: file.type || "audio/mpeg",
+    });
+
+  if (uploadError) {
+    throw new Error(uploadError.message || "Gagal mengunggah file audio.");
+  }
+
+  const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+  return data.publicUrl;
+}
+
+/**
  * Membantu menormalisasi angka rupiah dari field numerik maupun teks price_label lama.
  */
 function parsePriceNumber(value) {
@@ -233,4 +275,27 @@ export async function fetchGalleryItems() {
     image: row.image || "",
     isFeatured: Boolean(row.is_featured),
   }));
+}
+
+/**
+ * Membaca daftar Musik Latar dari Supabase.
+ * Tanpa fallback placeholder hardcoded.
+ */
+export async function fetchMusicTracks() {
+  if (!isSupabaseConfigured || !supabase) return [];
+  const { data, error } = await supabase
+    .from("music_tracks")
+    .select("*")
+    .order("created_at", { ascending: true });
+
+  if (error || !data) return [];
+
+  return data
+    .map((row) => ({
+      id: row.id,
+      title: row.title || "Musik Latar",
+      subtitle: row.subtitle || "",
+      src: row.audio_url || "",
+    }))
+    .filter((track) => Boolean(track.src));
 }
